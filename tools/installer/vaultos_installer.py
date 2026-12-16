@@ -16,6 +16,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import struct
 import subprocess
 import sys
 import time
@@ -445,6 +447,49 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
         print("[IMPORTANT] Keep the bootloader UNLOCKED on this release (closed bootloader is targeted for v2.0).")
 
 
+def parse_device_rollback_indices(oem_output: str) -> dict[int, int]:
+    """Parse `Rollback index (<loc>): <val>` lines from `fastboot oem device-info`."""
+    indices: dict[int, int] = {}
+    for match in re.finditer(r"Rollback index \((\d+)\):\s*(\d+)", oem_output):
+        indices[int(match.group(1))] = int(match.group(2))
+    return indices
+
+
+def read_avb_rollback_index(vbmeta_path: Path) -> int:
+    """Read AVB0 rollback_index (uint64 BE at offset 112) from a vbmeta image."""
+    raw = vbmeta_path.read_bytes()[:128]
+    if len(raw) < 120 or raw[:4] != b"AVB0":
+        raise ValueError(f"Invalid AVB0 header in {vbmeta_path}")
+    return int(struct.unpack(">Q", raw[112:120])[0])
+
+
+def verify_rollback_indices(serial: str, download_dir: str, oem_output: str | None = None):
+    """Abort if on-device AVB rollback indices exceed the target vbmeta images."""
+    print("[*] Checking AVB anti-rollback index parity...")
+    if oem_output is None:
+        rc, oem_output = run_cmd(fastboot_cmd(serial, "oem", "device-info"))
+        if rc != 0:
+            print("[BLOCKED] Failed to query 'fastboot oem device-info' for rollback index verification.")
+            sys.exit(1)
+
+    dev_indices = parse_device_rollback_indices(oem_output)
+    targets = [(0, Path(download_dir) / "vbmeta.img"), (2, Path(download_dir) / "vbmeta_system.img")]
+    for loc, img_path in targets:
+        if not img_path.exists():
+            print(f"[BLOCKED] Missing {img_path.name} for anti-rollback verification.")
+            sys.exit(1)
+        img_rb = read_avb_rollback_index(img_path)
+        dev_rb = dev_indices.get(loc, 0)
+        print(f"    -> Slot/Loc {loc} ({img_path.name}): device={dev_rb}, image={img_rb}")
+        if dev_rb > img_rb:
+            print(
+                f"[BLOCKED] Anti-rollback violation on index ({loc}): device={dev_rb} > image={img_rb}!\n"
+                "          Locking with an older rollback index triggers a RED boot failure."
+            )
+            sys.exit(1)
+    print("    -> Anti-rollback index check passed.")
+
+
 def gate_and_lock_bootloader(serial: str, download_dir: str, auto_yes: bool):
     """Strict pre-lock safety gate for verified v2.0+ locked-bootloader builds."""
     locked_supported, lock_reason = read_release_flags(download_dir)
@@ -465,6 +510,8 @@ def gate_and_lock_bootloader(serial: str, download_dir: str, auto_yes: bool):
             "          Verify /frp unlock flag = 0x01 in CustomOtterControl before locking."
         )
         sys.exit(1)
+
+    verify_rollback_indices(serial, download_dir)
 
     avb_key = os.path.join(download_dir, "avb_custom_key.bin")
     if not os.path.exists(avb_key):
