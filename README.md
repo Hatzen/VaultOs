@@ -53,7 +53,20 @@ VaultOs Platform
 
 ## ⚡ Flashing VaultOs
 
-### Option A: Automated Standalone Installer (Recommended)
+### Option A0: Graphical Installer (Recommended for most users)
+
+A standalone GUI (Python + tkinter only, nothing to install) walks you through download, unlock, install, optional lock and post-install steps, shows exactly what *you* have to do on the phone, and keeps a per-step log you can copy or save as a bug report. It also offers a factory reset / ShiftOS-L restore and builds SD-card provisioning bundles for `CustomOtterControl`, plus a built-in wiki and glossary.
+
+```bash
+# Windows: double-click tools/installer/launch_vaultos_gui.bat
+# Linux:   sh tools/installer/launch_vaultos_gui.sh   (needs: sudo apt install python3 python3-tk)
+python tools/installer/vaultos_gui.py
+```
+
+> [!NOTE]
+> The ShiftOS-L restore flow in the GUI has not yet been tested on real hardware. The VaultOs install, unlock and lock flows reuse the same steps that were verified on a SHIFTphone 8.
+
+### Option A: Automated Standalone Installer (CLI)
 
 VaultOs includes a zero-dependency, cross-platform CLI installer for Linux, macOS, and Windows that handles downloads, cryptographic SHA-256 validation, OTA-vs-image AVB consistency verification, multi-device `-s` targeting, optional pre-install unlock gating (`get_unlock_ability == 1`), and guided Recovery USB sideloading automatically:
 

@@ -447,6 +447,51 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
         print("[IMPORTANT] Keep the bootloader UNLOCKED on this release (closed bootloader is targeted for v2.0).")
 
 
+LOCK_FOLLOWUP_TEXT = (
+    "[IMPORTANT] After locking:\n"
+    "  1. A yellow warning screen with your key fingerprint is expected on every boot.\n"
+    "  2. If Recovery shows 'Can't load Android system ... init_user0_failed', select\n"
+    "     'Factory data reset' in Recovery and reboot (this happened once in testing).\n"
+    "  3. Keep 'OEM unlocking' ON in Developer Options until the locked boot reached\n"
+    "     the home screen cleanly. Turning it OFF removes your fastboot re-unlock path."
+)
+
+
+def avb_key_fingerprint(avb_key_path: str) -> str:
+    """SHA-256 of avb_custom_key.bin, as shown on the SHIFTphone 8 yellow boot screen."""
+    with open(avb_key_path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def check_windows_usb_driver_issue(serial_hint: str | None = None) -> str | None:
+    """Return a hint if Windows sees the phone in fastboot but has no driver (Code 28)."""
+    if os.name != "nt":
+        return None
+    ps = (
+        "Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\\VID_18D1*' } | "
+        "ForEach-Object { $c = (Get-PnpDeviceProperty -InstanceId $_.InstanceId "
+        "-KeyName 'DEVPKEY_Device_ProblemCode').Data; \"$($_.InstanceId)|$($_.FriendlyName)|$c\" }"
+    )
+    rc, out = run_cmd(["powershell", "-NoProfile", "-Command", ps])
+    if rc != 0 or not out:
+        return None
+    for line in out.splitlines():
+        parts = line.strip().split("|")
+        if len(parts) != 3:
+            continue
+        inst, name, code = parts
+        if serial_hint and serial_hint not in inst:
+            continue
+        if code.strip() == "28":
+            return (
+                f"Windows sees '{name}' ({inst}) but no driver is installed (Code 28). "
+                "Open Device Manager -> right-click the device -> Update driver -> Browse my computer -> "
+                "Let me pick -> Android Device -> Android Bootloader Interface. "
+                "Drivers are bound per USB port, so use the same port afterwards."
+            )
+    return None
+
+
 def parse_device_rollback_indices(oem_output: str) -> dict[int, int]:
     """Parse `Rollback index (<loc>): <val>` lines from `fastboot oem device-info`."""
     indices: dict[int, int] = {}
@@ -518,6 +563,10 @@ def gate_and_lock_bootloader(serial: str, download_dir: str, auto_yes: bool):
         print("[BLOCKED] Missing avb_custom_key.bin for custom AVB root-of-trust enrollment.")
         sys.exit(1)
 
+    key_fp = avb_key_fingerprint(avb_key)
+    print(f"[*] Expected Yellow Verified Boot key fingerprint (SHA-256): {key_fp}")
+    print("    The phone shows the first characters of this value on the yellow boot screen.")
+
     if not auto_yes:
         ans = input(
             "\n[CONFIRM LOCK] All pre-lock safety gates passed (get_unlock_ability=1).\n"
@@ -532,12 +581,19 @@ def gate_and_lock_bootloader(serial: str, download_dir: str, auto_yes: bool):
         print("[ERROR] Failed to flash avb_custom_key!")
         sys.exit(1)
 
+    # Wipe userdata + metadata while still unlocked. On the 2026-12-16 hardware test the first
+    # locked boot stopped in Recovery with 'init_user0_failed' until a factory reset was done;
+    # wiping /metadata up front is intended to avoid stale encryption metadata from the
+    # unlocked (orange) state.
+    print("[*] Wiping userdata and metadata (fastboot -w) before locking...")
+    res = subprocess.run(fastboot_cmd(serial, "-w"))
+    if res.returncode != 0:
+        print("[ERROR] 'fastboot -w' failed. Aborting before lock.")
+        sys.exit(1)
+
     print("[*] Triggering 'fastboot flashing lock' — confirm on phone screen with Volume + Power.")
     subprocess.run(fastboot_cmd(serial, "flashing", "lock"))
-    print(
-        "[IMPORTANT] Keep 'OEM unlocking' ON in Developer Options until AFTER the first locked\n"
-        "            Yellow Verified Boot reaches the home screen cleanly!"
-    )
+    print(LOCK_FOLLOWUP_TEXT)
 
 
 def parse_args() -> argparse.Namespace:
