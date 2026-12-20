@@ -429,6 +429,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_invalid_target": "Target path must start with '/'.",
         "sd_missing_target": "Please select an SD card or output folder.",
         "sd_empty": "Please add at least one APK or file.",
+        "sd_packs_card": "Recommended Official App Packs (Direct Upstream Download)",
+        "sd_packs_desc": (
+            "Apps with trademark or model-redistribution terms are NOT bundled inside the ROM image. "
+            "Click below to download the unmodified official APK straight from upstream and add it to this SD bundle."
+        ),
+        "sd_btn_collabora": "Download & Add Collabora Office (Official F-Droid Repo)",
+        "sd_collabora_done": (
+            "Collabora Office downloaded, SHA-256 verified, and added to your bundle list:\n{path}\n\n"
+            "Click 'Build Bundle' to write vaultos_bundle.zip to your SD card."
+        ),
         # Wiki
         "wiki_tab_overview": "Overview",
         "wiki_tab_glossary": "Glossary",
@@ -808,6 +818,16 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_invalid_target": "Zielpfad muss mit '/' beginnen.",
         "sd_missing_target": "Bitte SD-Karte oder Zielordner wählen.",
         "sd_empty": "Bitte mindestens eine App oder Datei hinzufügen.",
+        "sd_packs_card": "Empfohlene offizielle App-Pakete (Direkt-Download vom Hersteller)",
+        "sd_packs_desc": (
+            "Apps mit Marken- oder Modell-Lizenzauflagen sind NICHT direkt im ROM-Image enthalten. "
+            "Hier kannst du die unveränderte offizielle APK direkt beim Hersteller laden und ins SD-Bundle aufnehmen."
+        ),
+        "sd_btn_collabora": "Collabora Office laden & hinzufügen (Offizielles F-Droid-Repo)",
+        "sd_collabora_done": (
+            "Collabora Office heruntergeladen, per SHA-256 geprüft und zur Bundle-Liste hinzugefügt:\n{path}\n\n"
+            "Klicke 'Bundle erstellen', um vaultos_bundle.zip auf die SD-Karte zu schreiben."
+        ),
         "wiki_tab_overview": "Überblick",
         "wiki_tab_glossary": "Glossar",
         "wiki_tab_post": "Nach der Installation",

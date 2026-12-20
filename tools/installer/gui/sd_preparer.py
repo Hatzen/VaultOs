@@ -4,11 +4,77 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import io
 import json
 import os
 import subprocess
+import urllib.request
 import zipfile
 from pathlib import Path
+
+COLLABORA_FDROID_BASE = "https://www.collaboraoffice.com/downloads/fdroid/repo/"
+COLLABORA_FDROID_INDEX_URL = COLLABORA_FDROID_BASE + "index-v1.jar"
+COLLABORA_FDROID_FINGERPRINT = "573258C84E149B5F4D9299E7434B2B69A8410372921D4AE586BA91EC767892CC"
+COLLABORA_PACKAGE = "com.collabora.libreoffice"
+
+
+def resolve_collabora_fdroid_apk(arch: str = "arm64-v8a") -> dict:
+    """Resolve the latest stable Collabora Office APK metadata from Collabora's official F-Droid repo."""
+    req = urllib.request.Request(COLLABORA_FDROID_INDEX_URL, headers={"User-Agent": "VaultOs-GUI-Installer"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = resp.read()
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        index = json.loads(zf.read("index-v1.json").decode("utf-8"))
+
+    versions = index.get("packages", {}).get(COLLABORA_PACKAGE, [])
+    if not versions:
+        raise RuntimeError(f"Package '{COLLABORA_PACKAGE}' not found in Collabora F-Droid index.")
+
+    # Prefer dedicated single-arch build (e.g. arm64-v8a ~260 MB) over universal (~840 MB)
+    exact = [v for v in versions if v.get("nativecode") == [arch]]
+    compatible = [v for v in versions if arch in (v.get("nativecode") or [])]
+    candidates = exact or compatible or versions
+    chosen = max(candidates, key=lambda v: int(v.get("versionCode", 0)))
+    apk_name = chosen["apkName"]
+    return {
+        "package": COLLABORA_PACKAGE,
+        "version_name": str(chosen.get("versionName", "?")),
+        "version_code": int(chosen.get("versionCode", 0)),
+        "apk_name": apk_name,
+        "url": COLLABORA_FDROID_BASE + apk_name,
+        "size": int(chosen.get("size", 0)),
+        "hash_type": str(chosen.get("hashType", "sha256")).lower(),
+        "hash": str(chosen.get("hash", "")).lower(),
+        "nativecode": list(chosen.get("nativecode") or []),
+    }
+
+
+def download_collabora_fdroid_apk(dest_dir: Path, log, progress) -> tuple[Path, str]:
+    """Download the official Collabora Office arm64-v8a APK directly from Collabora and verify SHA-256."""
+    from . import device_ops as ops
+
+    meta = resolve_collabora_fdroid_apk("arm64-v8a")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    target = dest_dir / meta["apk_name"]
+    log(
+        f"Collabora Office {meta['version_name']} ({meta['size'] / (1024 * 1024):.1f} MB) "
+        f"from official F-Droid repo: {meta['url']}"
+    )
+    if target.exists() and meta["hash_type"] == "sha256" and meta["hash"]:
+        if sha256_file(target).lower() == meta["hash"]:
+            log(f"Cached APK verified (SHA-256 match): {target.name}")
+            progress(1.0, target.name)
+            return target, meta["package"]
+    ops.download_file(meta["url"], target, log, progress)
+    if meta["hash_type"] == "sha256" and meta["hash"]:
+        actual = sha256_file(target).lower()
+        if actual != meta["hash"]:
+            target.unlink(missing_ok=True)
+            raise RuntimeError(f"SHA-256 mismatch for {target.name}: expected {meta['hash']}, got {actual}")
+        log(f"SHA-256 verified against Collabora F-Droid index: {actual}")
+    else:
+        log("Warning: F-Droid index did not provide a SHA-256 digest; skipping hash compare.", "WARN")
+    return target, meta["package"]
 
 
 def sha256_file(path: Path) -> str:

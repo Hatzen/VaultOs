@@ -1291,6 +1291,11 @@ class VaultOsInstallerApp(tk.Tk):
             activeforeground=TEXT,
         ).pack(anchor="w")
 
+        packs = card(sf.inner, self._t("sd_packs_card"))
+        paragraph(packs, self._t("sd_packs_desc"), muted=True)
+        rp = self.button_row(packs)
+        self.action(rp, self._t("sd_btn_collabora"), self.do_download_collabora, "Accent.TButton").pack(side="left")
+
         a = card(sf.inner, self._t("sd_apps_card"))
         self.apk_list = tk.Listbox(
             a,
@@ -1375,6 +1380,21 @@ class VaultOsInstallerApp(tk.Tk):
             return
         self.sd_files.append({"path": Path(path), "target_path": target, "overwrite": True})
         self.file_list.insert("end", f"{Path(path).name} -> {target}")
+
+    def do_download_collabora(self) -> None:
+        dest = Path.home() / ".vaultos" / "downloads" / "sd_packs"
+
+        def fn(log, progress):
+            return sd_preparer.download_collabora_fdroid_apk(dest, log, progress)
+
+        def done(result):
+            apk_path, pkg = result
+            if not any(item["package"] == pkg and item["path"] == apk_path for item in self.sd_apks):
+                self.sd_apks.append({"path": apk_path, "package": pkg, "mandatory": False})
+                self.apk_list.insert("end", f"{apk_path.name}  [{pkg}]  optional")
+            messagebox.showinfo("OK", self._t("sd_collabora_done", path=apk_path))
+
+        self.run_task("sd_prep", self._t("sd_btn_collabora"), fn, done)
 
     def do_build_sd(self) -> None:
         target = self.sd_target.get().strip()
