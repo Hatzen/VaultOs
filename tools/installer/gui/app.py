@@ -17,6 +17,7 @@ from .log_store import StepLogStore
 from .widgets import (
     ACCENT,
     BG,
+    BORDER,
     CARD,
     CARD_ALT,
     DANGER,
@@ -32,6 +33,8 @@ from .widgets import (
     apply_theme,
     card,
     colored_label,
+    enable_windows_dpi_awareness,
+    get_dpi_scale,
     paragraph,
 )
 
@@ -42,11 +45,17 @@ WIZARD_STEP_KEYS = [
     ("step4_lock", "wiz_4"),
     ("step5_done", "wiz_5"),
 ]
+UNINSTALL_STEP_KEYS = [
+    ("un_step1", "un_1"),
+    ("un_step2", "un_2"),
+    ("un_step3", "un_3"),
+    ("un_step4", "un_4"),
+]
 SECTION_KEYS = [
     ("download", "sec_download"),
     ("install", "sec_install"),
-    ("shiftos", "sec_shiftos"),
     ("sd", "sec_sd"),
+    ("shiftos", "sec_shiftos"),
     ("wiki", "sec_wiki"),
 ]
 OTA_NAME = "vaultos_otter-ota.zip"
@@ -55,11 +64,15 @@ CARD_ALT_LIST = CARD_ALT
 
 class VaultOsInstallerApp(tk.Tk):
     def __init__(self) -> None:
+        enable_windows_dpi_awareness()
         super().__init__()
         self.lang = load_lang()
         self.title(self._t("app_title"))
-        self.geometry("1240x840")
-        self.minsize(1020, 700)
+        scale = get_dpi_scale(self)
+        win_w = min(int(round(1260 * scale)), max(1020, self.winfo_screenwidth() - 80))
+        win_h = min(int(round(860 * scale)), max(700, self.winfo_screenheight() - 90))
+        self.geometry(f"{win_w}x{win_h}")
+        self.minsize(min(1020, win_w), min(700, win_h))
         apply_theme(self)
 
         self.logs = StepLogStore()
@@ -74,8 +87,14 @@ class VaultOsInstallerApp(tk.Tk):
         self.audit_ok = False
         self.current_section = "download"
         self.current_wizard = "step1_prep"
+        self.current_uninstall = "un_step1"
         self.install_mode = tk.StringVar(value="production")
+        self.rom_source = tk.StringVar(value="shiftos")
+        self.custom_rom_zip = tk.StringVar(value="")
+        self.custom_rom_zip.trace_add("write", lambda *_: self._apply_uninstall_source_state())
+        self.selected_shiftos_idx = 0
         self.step_status: dict[str, str] = {sid: "pending" for sid, _ in WIZARD_STEP_KEYS}
+        self.uninstall_status: dict[str, str] = {sid: "pending" for sid, _ in UNINSTALL_STEP_KEYS}
         self.shiftos_builds: list[shiftos_restore.ShiftOsBuild] = []
         self.sd_apks: list[dict] = []
         self.sd_files: list[dict] = []
@@ -130,6 +149,8 @@ class VaultOsInstallerApp(tk.Tk):
         self.side_buttons: dict[str, ttk.Button] = {}
         self.wiz_frames: dict[str, tk.Misc] = {}
         self.pills: dict[str, tk.Label] = {}
+        self.uninstall_frames: dict[str, tk.Misc] = {}
+        self.uninstall_pills: dict[str, tk.Label] = {}
 
         self.root_container = ttk.Frame(self)
         self.root_container.pack(fill="both", expand=True)
@@ -148,7 +169,21 @@ class VaultOsInstallerApp(tk.Tk):
         self.progress = ttk.Progressbar(footer, mode="determinate", maximum=100)
         self.progress.pack(fill="x")
         ttk.Label(footer, textvariable=self.status_var).pack(anchor="w", pady=(2, 4))
-        self.live = tk.Text(footer, height=6, bg="#010409", fg=TEXT, font=FONT_MONO, state="disabled")
+        self.live = tk.Text(
+            footer,
+            height=6,
+            bg="#010409",
+            fg=TEXT,
+            font=FONT_MONO,
+            state="disabled",
+            insertbackground=TEXT,
+            highlightthickness=1,
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
+            relief="flat",
+            padx=6,
+            pady=4,
+        )
         self.live.pack(fill="x")
         self.live.tag_configure("ERROR", foreground=DANGER)
         self.live.tag_configure("WARN", foreground=WARN)
@@ -164,6 +199,8 @@ class VaultOsInstallerApp(tk.Tk):
         self.content.pack(side="left", fill="both", expand=True, padx=(10, 0))
 
         for key, label_key in SECTION_KEYS:
+            if key == "shiftos":
+                ttk.Separator(side, orient="horizontal").pack(fill="x", padx=12, pady=10)
             btn = ttk.Button(
                 side,
                 text=self._t(label_key),
@@ -185,11 +222,12 @@ class VaultOsInstallerApp(tk.Tk):
 
         self.sections["download"] = self._build_download()
         self.sections["install"] = self._build_install()
-        self.sections["shiftos"] = self._build_shiftos()
         self.sections["sd"] = self._build_sd()
+        self.sections["shiftos"] = self._build_shiftos()
         self.sections["wiki"] = self._build_wiki()
         self.show_section(self.current_section)
         self._apply_install_mode_state()
+        self._apply_uninstall_source_state()
 
     def _append_live(self, e) -> None:
         self.live.configure(state="normal")
@@ -224,9 +262,10 @@ class VaultOsInstallerApp(tk.Tk):
 
     def checklist(self, parent: tk.Misc, items: list[str]) -> list[tk.BooleanVar]:
         vars_: list[tk.BooleanVar] = []
+        init_wrap = int(round(720 * get_dpi_scale(parent)))
         for text in items:
             var = tk.BooleanVar(value=False)
-            tk.Checkbutton(
+            cb = tk.Checkbutton(
                 parent,
                 text=text,
                 variable=var,
@@ -235,11 +274,23 @@ class VaultOsInstallerApp(tk.Tk):
                 selectcolor=BG,
                 activebackground=CARD,
                 activeforeground=TEXT,
-                wraplength=700,
+                wraplength=init_wrap,
                 justify="left",
                 anchor="w",
                 font=FONT,
-            ).pack(anchor="w", pady=1, fill="x")
+            )
+            cb.pack(anchor="w", pady=1, fill="x")
+
+            def _cfg(event: tk.Event, w=cb) -> None:
+                if w.winfo_exists():
+                    target = max(260, int(event.width) - 44)
+                    try:
+                        if int(w.cget("wraplength")) != target:
+                            w.configure(wraplength=target)
+                    except (tk.TclError, ValueError):
+                        pass
+
+            parent.bind("<Configure>", _cfg, add="+")
             vars_.append(var)
         return vars_
 
@@ -300,6 +351,7 @@ class VaultOsInstallerApp(tk.Tk):
             btn.configure(state="normal" if enabled else "disabled")
         if enabled:
             self._apply_install_mode_state()
+            self._apply_uninstall_source_state()
 
     def _poll(self) -> None:
         try:
@@ -308,6 +360,9 @@ class VaultOsInstallerApp(tk.Tk):
                 kind = item[0]
                 if kind == "log":
                     self._append_live(item[1])
+                elif kind == "uninstall_status":
+                    _, pill_id, st = item
+                    self._set_uninstall_status(pill_id, st)
                 elif kind == "progress":
                     _, frac, text = item
                     if frac is not None:
@@ -788,40 +843,277 @@ class VaultOsInstallerApp(tk.Tk):
         ttk.Button(r, text=self._t("s5_open_sd"), command=lambda: self.show_section("sd")).pack(side="left", padx=8)
         self.log_button(r, "step5_done").pack(side="left")
 
-    # ------------------------------------------------------------------ ShiftOS-L revert
+    # ------------------------------------------------------------------ Uninstall VaultOs (Optional) 4-step wizard
     def _build_shiftos(self) -> tk.Misc:
         frame = ttk.Frame(self.content)
-        sf = ScrollFrame(frame)
-        sf.pack(fill="both", expand=True)
-        c = card(sf.inner, self._t("sh_title"))
-        colored_label(c, self._t("sh_warn_untested"), WARN)
-        paragraph(c, self._t("sh_intro"))
-        self.user_section(c, self._c("shiftos_revert"))
-        colored_label(c, self._t("sh_screen_title"), OK)
-        paragraph(c, self._t("sh_screen_desc"))
+        pill_row = ttk.Frame(frame)
+        pill_row.pack(fill="x", pady=(0, 4))
+        for sid, label_key in UNINSTALL_STEP_KEYS:
+            lbl = tk.Label(
+                pill_row,
+                text=self._t(label_key),
+                bg=CARD,
+                fg=MUTED,
+                font=FONT_BOLD,
+                padx=12,
+                pady=8,
+                cursor="hand2",
+            )
+            lbl.pack(side="left", padx=2)
+            lbl.bind("<Button-1>", lambda _e, s=sid: self.show_uninstall_step(s))
+            self.uninstall_pills[sid] = lbl
 
-        self.shiftos_combo = ttk.Combobox(c, state="readonly", width=92)
-        self.shiftos_combo.pack(anchor="w", pady=6)
-        if self.shiftos_builds:
-            self.shiftos_combo["values"] = [f"{b.label}  ({b.filename})" for b in self.shiftos_builds]
-            self.shiftos_combo.current(0)
-        r = self.button_row(c)
-        self.action(r, self._t("sh_btn_fetch"), self.do_fetch_shiftos, "Accent.TButton").pack(side="left")
-        self.action(r, self._t("sh_btn_dl"), self.do_download_shiftos).pack(side="left", padx=6)
-        self.action(r, self._t("sh_btn_wipe"), self.do_factory_reset, "Danger.TButton").pack(side="left", padx=6)
-        r2 = self.button_row(c)
-        self.action(r2, self._t("sh_btn_erase_key"), self.do_erase_avb_key, "Danger.TButton").pack(side="left")
-        self.action(r2, self._t("sh_btn_prep"), self.do_prep_recovery_shiftos).pack(side="left", padx=6)
-        self.action(r2, self._t("sh_btn_sideload"), self.do_shiftos_sideload).pack(side="left", padx=6)
-        self.action(r2, self._t("sh_btn_relock"), self.do_shiftos_relock, "Danger.TButton").pack(side="left", padx=6)
-        self.log_button(r2, "shiftos_restore").pack(side="left", padx=6)
+        legend = ttk.Label(frame, text=self._t("un_color_legend"), foreground=MUTED, font=FONT)
+        legend.pack(anchor="w", padx=4, pady=(0, 4))
+
+        self.uninstall_container = ttk.Frame(frame)
+        self.uninstall_container.pack(fill="both", expand=True)
+        builders = {
+            "un_step1": self._un_choose_rom,
+            "un_step2": self._un_unlock_key,
+            "un_step3": self._un_flash_rom,
+            "un_step4": self._un_reset_lock,
+        }
+        for sid, _ in UNINSTALL_STEP_KEYS:
+            sf = ScrollFrame(self.uninstall_container)
+            builders[sid](sf.inner)
+            self.uninstall_frames[sid] = sf
+        self.show_uninstall_step(self.current_uninstall)
         return frame
 
+    def show_uninstall_step(self, sid: str) -> None:
+        self.current_uninstall = sid
+        for s, f in self.uninstall_frames.items():
+            f.pack_forget()
+        self.uninstall_frames[sid].pack(fill="both", expand=True)
+        self._refresh_uninstall_pills()
+        self._apply_uninstall_source_state()
+
+    def _set_uninstall_status(self, sid: str, status: str) -> None:
+        self.uninstall_status[sid] = status
+        if sid in self.uninstall_pills:
+            self._refresh_uninstall_pills()
+
+    def _refresh_uninstall_pills(self) -> None:
+        marks = {"pending": "", "running": " \u23f3", "ok": " \u2714", "failed": " \u2716"}
+        colors = {"pending": MUTED, "running": WARN, "ok": OK, "failed": DANGER}
+        for sid, label_key in UNINSTALL_STEP_KEYS:
+            st = self.uninstall_status[sid]
+            self.uninstall_pills[sid].configure(
+                text=self._t(label_key) + marks[st],
+                fg=colors[st],
+                bg="#2B3441" if self.current_uninstall == sid else CARD,
+            )
+
+    def _run_uninstall_task(self, pill_id: str, title: str, fn, on_success=None) -> None:
+        if self.busy:
+            messagebox.showinfo(self._t("please_wait_title"), self._t("please_wait_msg"))
+            return
+        self._set_uninstall_status(pill_id, "running")
+
+        def wrapped(log, progress):
+            try:
+                res = fn(log, progress)
+                self.ui_queue.put(("uninstall_status", pill_id, "ok"))
+                return res
+            except Exception:
+                self.ui_queue.put(("uninstall_status", pill_id, "failed"))
+                raise
+
+        self.run_task("shiftos_restore", title, wrapped, on_success)
+
+    def _un_choose_rom(self, p: tk.Misc) -> None:
+        c = card(p, self._t("un_s1_title"))
+        paragraph(c, self._t("sh_intro"))
+        paragraph(c, self._t("un_s1_intro"), muted=True)
+        self.un_rom_summary_lbl = colored_label(c, self._t("un_s1_no_rom"), MUTED)
+
+        # Option A: Official ShiftOS-L / ShiftOS-G
+        ca = card(p)
+        tk.Radiobutton(
+            ca,
+            text=self._t("un_src_shiftos"),
+            variable=self.rom_source,
+            value="shiftos",
+            command=self._apply_uninstall_source_state,
+            bg=CARD,
+            fg=TEXT,
+            selectcolor=BG,
+            activebackground=CARD,
+            activeforeground=TEXT,
+            font=FONT_BOLD,
+            anchor="w",
+        ).pack(anchor="w", pady=(0, 4))
+        self.tool_section(ca, [self._t("un_s1_tool_1"), self._t("un_s1_tool_2")])
+        self.shiftos_combo = ttk.Combobox(ca, state="readonly", width=78)
+        self.shiftos_combo.pack(anchor="w", fill="x", pady=6)
+        if self.shiftos_builds:
+            self.shiftos_combo["values"] = [f"{b.label}  ({b.filename})" for b in self.shiftos_builds]
+            idx = max(0, min(self.selected_shiftos_idx, len(self.shiftos_builds) - 1))
+            self.shiftos_combo.current(idx)
+        self.shiftos_combo.bind("<<ComboboxSelected>>", self._on_shiftos_selected)
+        ra = self.button_row(ca)
+        self.un_fetch_btn = self.action(ra, self._t("sh_btn_fetch"), self.do_fetch_shiftos, "Accent.TButton")
+        self.un_fetch_btn.pack(side="left")
+        self.un_dl_btn = self.action(ra, self._t("sh_btn_dl"), self.do_download_shiftos)
+        self.un_dl_btn.pack(side="left", padx=8)
+
+        # Option B: Any local compatible ROM ZIP
+        cb = card(p)
+        tk.Radiobutton(
+            cb,
+            text=self._t("un_src_custom"),
+            variable=self.rom_source,
+            value="custom",
+            command=self._apply_uninstall_source_state,
+            bg=CARD,
+            fg=TEXT,
+            selectcolor=BG,
+            activebackground=CARD,
+            activeforeground=TEXT,
+            font=FONT_BOLD,
+            anchor="w",
+        ).pack(anchor="w", pady=(0, 4))
+        row_b = ttk.Frame(cb, style="Card.TFrame")
+        row_b.pack(fill="x", pady=6)
+        ttk.Label(row_b, text=self._t("un_s1_custom_lbl"), style="Card.TLabel").pack(side="left")
+        self.un_custom_entry = ttk.Entry(row_b, textvariable=self.custom_rom_zip)
+        self.un_custom_entry.pack(side="left", fill="x", expand=True, padx=6)
+        self.un_browse_btn = ttk.Button(row_b, text=self._t("btn_browse"), command=self._pick_custom_rom_zip)
+        self.un_browse_btn.pack(side="left")
+        paragraph(cb, self._t("un_s1_custom_hint"), muted=True)
+
+        nav = self.button_row(card(p))
+        self.log_button(nav, "shiftos_restore").pack(side="left")
+        ttk.Button(nav, text=self._t("un_next_2"), command=lambda: self.show_uninstall_step("un_step2")).pack(side="right")
+
+    def _un_unlock_key(self, p: tk.Misc) -> None:
+        c = card(p, self._t("un_s2_title"))
+        paragraph(c, self._t("un_s2_intro"))
+        self.user_section(c, [self._t(f"un_s2_chk_{i}") for i in range(1, 4)])
+        self.tool_section(c, [self._t(f"un_s2_tool_{i}") for i in range(1, 4)])
+        self.un_s2_status_lbl = colored_label(c, "", MUTED, bold=False)
+        r = self.button_row(c)
+        self.action(r, self._t("un_s2_btn_check"), self.do_uninstall_check_device).pack(side="left")
+        self.action(r, self._t("un_s2_btn_unlock"), self.do_uninstall_unlock, "Danger.TButton").pack(side="left", padx=8)
+        self.action(r, self._t("un_s2_btn_erase_key"), self.do_erase_avb_key, "Warn.TButton").pack(side="left")
+        nav = self.button_row(card(p))
+        self.log_button(nav, "shiftos_restore").pack(side="left")
+        ttk.Button(nav, text=self._t("un_next_3"), command=lambda: self.show_uninstall_step("un_step3")).pack(side="right")
+
+    def _un_flash_rom(self, p: tk.Misc) -> None:
+        c = card(p, self._t("un_s3_title"))
+        paragraph(c, self._t("un_s3_intro"))
+        self.un_s3_rom_lbl = colored_label(c, self._t("un_s1_no_rom"), ACCENT)
+        self.un_s3_custom_warn_lbl = colored_label(c, "", WARN, bold=False)
+
+        ca = card(p, self._t("un_s3_a_title"))
+        self.tool_section(ca, [self._t("un_s3_a_tool")])
+        self.action(self.button_row(ca), self._t("un_s3_a_btn"), self.do_prep_recovery_shiftos, "Accent.TButton").pack(
+            side="left"
+        )
+
+        cb = card(p, self._t("un_s3_b_title"))
+        self.user_section(cb, [self._t(f"un_s3_b_chk_{i}") for i in range(1, 5)])
+        self.tool_section(cb, [self._t("un_s3_b_tool")])
+        colored_label(cb, self._t("sh_screen_title"), OK)
+        paragraph(cb, self._t("sh_screen_desc"))
+        rb = self.button_row(cb)
+        self.action(rb, self._t("un_s3_b_btn"), self.do_shiftos_sideload, "Accent.TButton").pack(side="left")
+        self.log_button(rb, "shiftos_restore").pack(side="left", padx=8)
+        ttk.Button(rb, text=self._t("un_next_4"), command=lambda: self.show_uninstall_step("un_step4")).pack(side="right")
+
+    def _un_reset_lock(self, p: tk.Misc) -> None:
+        c = card(p, self._t("un_s4_title"))
+        paragraph(c, self._t("un_s4_intro"))
+
+        ca = card(p, self._t("un_s4_wipe_title"))
+        paragraph(ca, self._t("un_s4_wipe_desc"))
+        self.action(self.button_row(ca), self._t("sh_btn_wipe"), self.do_factory_reset, "Danger.TButton").pack(side="left")
+
+        cb = card(p, self._t("un_s4_lock_title"))
+        paragraph(cb, self._t("un_s4_lock_desc"))
+        self.un_s4_custom_warn_lbl = colored_label(cb, "", DANGER)
+        self.un_relock_checks = self.user_section(cb, [self._t(f"un_s4_chk_{i}") for i in range(1, 4)])
+        rb = self.button_row(cb)
+        self.action(rb, self._t("sh_btn_relock"), self.do_shiftos_relock, "Danger.TButton").pack(side="left")
+        self.log_button(rb, "shiftos_restore").pack(side="left", padx=8)
+
+    def _on_shiftos_selected(self, _event=None) -> None:
+        if hasattr(self, "shiftos_combo"):
+            idx = self.shiftos_combo.current()
+            if idx >= 0:
+                self.selected_shiftos_idx = idx
+        self._apply_uninstall_source_state()
+
+    def _pick_custom_rom_zip(self) -> None:
+        path = filedialog.askopenfilename(
+            title=self._t("un_s1_pick_title"),
+            filetypes=[("ROM OTA ZIP", "*.zip"), ("All files", "*.*")],
+        )
+        if path:
+            self.custom_rom_zip.set(path)
+            self.rom_source.set("custom")
+            self._apply_uninstall_source_state()
+
+    def _uninstall_summary_text(self) -> tuple[str, str]:
+        if self.rom_source.get() == "custom":
+            raw = self.custom_rom_zip.get().strip()
+            if raw and Path(raw).exists():
+                return self._t("un_s1_selected_custom", path=raw), OK
+            if raw:
+                return self._t("un_s1_selected_custom", path=raw), WARN
+            return self._t("un_s1_no_rom"), MUTED
+        if self.shiftos_builds and 0 <= self.selected_shiftos_idx < len(self.shiftos_builds):
+            b = self.shiftos_builds[self.selected_shiftos_idx]
+            ready = (self._shiftos_dir() / b.filename).exists()
+            st = self._t("un_s1_dl_ok" if ready else "un_s1_dl_no")
+            return self._t("un_s1_selected_shiftos", label=b.label, status=st), OK if ready else WARN
+        return self._t("un_s1_no_rom"), MUTED
+
+    def _apply_uninstall_source_state(self) -> None:
+        is_custom = self.rom_source.get() == "custom"
+        summary, color = self._uninstall_summary_text()
+        if hasattr(self, "un_rom_summary_lbl"):
+            self.un_rom_summary_lbl.configure(text=summary, fg=color)
+        if hasattr(self, "un_s3_rom_lbl"):
+            self.un_s3_rom_lbl.configure(text=summary, fg=color if color != MUTED else ACCENT)
+        if hasattr(self, "un_s3_custom_warn_lbl"):
+            self.un_s3_custom_warn_lbl.configure(text=self._t("un_s3_custom_warn") if is_custom else "")
+        if hasattr(self, "un_s4_custom_warn_lbl"):
+            self.un_s4_custom_warn_lbl.configure(text=self._t("un_s4_custom_lock_warn") if is_custom else "")
+        if hasattr(self, "shiftos_combo"):
+            self.shiftos_combo.configure(state="disabled" if is_custom else "readonly")
+        if hasattr(self, "un_fetch_btn") and not self.busy:
+            self.un_fetch_btn.configure(state="disabled" if is_custom else "normal")
+        if hasattr(self, "un_dl_btn") and not self.busy:
+            self.un_dl_btn.configure(state="disabled" if is_custom else "normal")
+        if hasattr(self, "un_custom_entry"):
+            self.un_custom_entry.configure(state="normal" if is_custom else "disabled")
+        if hasattr(self, "un_browse_btn"):
+            self.un_browse_btn.configure(state="normal" if is_custom else "disabled")
+
     def _selected_build(self):
-        idx = self.shiftos_combo.current()
+        idx = self.shiftos_combo.current() if hasattr(self, "shiftos_combo") else self.selected_shiftos_idx
         if idx < 0 or idx >= len(self.shiftos_builds):
             raise ops.OperationError("Load and select a ShiftOS build first.")
+        self.selected_shiftos_idx = idx
         return self.shiftos_builds[idx]
+
+    def _resolve_uninstall_zip(self) -> tuple[Path, bool]:
+        if self.rom_source.get() == "custom":
+            raw = self.custom_rom_zip.get().strip()
+            if not raw:
+                raise ops.OperationError("Select a local ROM ZIP file in Step 1 first.")
+            zip_path = Path(raw)
+            if not zip_path.exists():
+                raise ops.OperationError(f"Selected ROM ZIP not found: {zip_path}")
+            return zip_path, True
+        build = self._selected_build()
+        zip_path = self._shiftos_dir() / build.filename
+        if not zip_path.exists():
+            raise ops.OperationError("Download the selected ShiftOS build in Step 1 first.")
+        return zip_path, False
 
     def _shiftos_dir(self) -> Path:
         return Path.home() / ".vaultos" / "downloads" / "shiftos"
@@ -834,19 +1126,66 @@ class VaultOsInstallerApp(tk.Tk):
 
         def done(builds):
             self.shiftos_builds = builds
+            self.selected_shiftos_idx = 0
             self.shiftos_combo["values"] = [f"{b.label}  ({b.filename})" for b in builds]
             if builds:
                 self.shiftos_combo.current(0)
+            self._apply_uninstall_source_state()
 
-        self.run_task("shiftos_restore", self._t("sh_btn_fetch"), fn, done)
+        self._run_uninstall_task("un_step1", self._t("sh_btn_fetch"), fn, done)
 
     def do_download_shiftos(self) -> None:
-        self.run_task(
-            "shiftos_restore",
+        def done(p):
+            self._apply_uninstall_source_state()
+            messagebox.showinfo("OK", str(p))
+
+        self._run_uninstall_task(
+            "un_step1",
             self._t("sh_btn_dl"),
             lambda log, prog: shiftos_restore.download_shiftos_build(self._selected_build(), self._shiftos_dir(), log, prog),
-            lambda p: messagebox.showinfo("OK", str(p)),
+            done,
         )
+
+    def do_uninstall_check_device(self) -> None:
+        def fn(log, progress):
+            info = ops.inspect_device(self.device.serial or None)
+            log(self._device_summary(info))
+            if info.driver_hint:
+                log(info.driver_hint, "WARN")
+            return info
+
+        def done(info):
+            self._set_device(info)
+            if hasattr(self, "un_s2_status_lbl"):
+                color = MUTED if info.mode == "none" else (OK if info.is_shiftphone8 else DANGER)
+                self.un_s2_status_lbl.configure(
+                    text=self._t("un_s2_check_result", summary=self._device_summary(info)), fg=color
+                )
+
+        self._run_uninstall_task("un_step2", self._t("un_s2_btn_check"), fn, done)
+
+    def do_uninstall_unlock(self) -> None:
+        if not messagebox.askyesno(self._t("s2_confirm_title"), self._t("s2_confirm_body"), icon="warning"):
+            return
+
+        def fn(log, progress):
+            info = ops.ensure_fastboot(self.device.serial or None, log)
+            self._device_ok_for_flash(info)
+            if info.unlocked:
+                log("Bootloader already unlocked.")
+                return info, False
+            ops.trigger_bootloader_unlock(info.serial, log)
+            return info, True
+
+        def done(result):
+            info, triggered = result
+            self._set_device(info)
+            if triggered:
+                messagebox.showinfo(self._t("s2_done_title"), self._t("s2_done_body"))
+            else:
+                messagebox.showinfo(self._t("un_s2_btn_unlock"), self._t("un_s2_already_unlocked"))
+
+        self._run_uninstall_task("un_step2", self._t("un_s2_btn_unlock"), fn, done)
 
     def do_factory_reset(self) -> None:
         if not messagebox.askyesno(self._t("sh_btn_wipe"), self._t("sh_wipe_confirm"), icon="warning"):
@@ -857,7 +1196,7 @@ class VaultOsInstallerApp(tk.Tk):
             self._device_ok_for_flash(info)
             shiftos_restore.factory_reset_fastboot(info.serial, log)
 
-        self.run_task("shiftos_restore", self._t("sh_btn_wipe"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_wipe_done")))
+        self._run_uninstall_task("un_step4", self._t("sh_btn_wipe"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_wipe_done")))
 
     def do_erase_avb_key(self) -> None:
         if not messagebox.askyesno(self._t("sh_btn_erase_key"), self._t("sh_erase_confirm"), icon="warning"):
@@ -868,7 +1207,9 @@ class VaultOsInstallerApp(tk.Tk):
             self._device_ok_for_flash(info)
             shiftos_restore.erase_vaultos_avb_key(info.serial, log)
 
-        self.run_task("shiftos_restore", self._t("sh_btn_erase_key"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_erase_done")))
+        self._run_uninstall_task(
+            "un_step2", self._t("sh_btn_erase_key"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_erase_done"))
+        )
 
     def do_prep_recovery_shiftos(self) -> None:
         def fn(log, progress):
@@ -877,34 +1218,49 @@ class VaultOsInstallerApp(tk.Tk):
             self._device_ok_for_flash(info)
             ops.flash_recovery_prep(info.serial, self.work(), log)
 
-        self.run_task("shiftos_restore", self._t("sh_btn_prep"), fn, None)
+        self._run_uninstall_task(
+            "un_step3", self._t("un_s3_a_btn"), fn, lambda _: messagebox.showinfo(self._t("un_s3_a_title"), self._t("un_s3_rec_msg"))
+        )
 
     def do_shiftos_sideload(self) -> None:
         def fn(log, progress):
-            build = self._selected_build()
-            zip_path = self._shiftos_dir() / build.filename
-            if not zip_path.exists():
-                raise ops.OperationError("Download the selected ShiftOS build first.")
+            zip_path, is_custom = self._resolve_uninstall_zip()
+            log(f"ROM source: {'local custom ZIP' if is_custom else 'official ShiftOS'} -> {zip_path}")
             info = ops.inspect_device(self.device.serial or None)
             if info.mode != "sideload":
                 raise ops.OperationError("Phone is not in ADB sideload mode.")
             self._device_ok_for_flash(info)
             shiftos_restore.sideload_shiftos_ota(info.serial, zip_path, log, progress)
 
-        self.run_task("shiftos_restore", self._t("sh_btn_sideload"), fn, None)
+        self._run_uninstall_task(
+            "un_step3",
+            self._t("un_s3_b_btn"),
+            fn,
+            lambda _: messagebox.showinfo(self._t("un_s3_b_title"), self._t("un_s3_sideload_done")),
+        )
 
     def do_shiftos_relock(self) -> None:
+        if hasattr(self, "un_relock_checks") and not all(v.get() for v in self.un_relock_checks):
+            messagebox.showwarning(self._t("sh_btn_relock"), self._t("un_s4_need_checks"))
+            return
+        if self.rom_source.get() == "custom":
+            if not messagebox.askyesno(
+                self._t("sh_btn_relock"), self._t("un_s4_custom_lock_warn"), icon="warning", default="no"
+            ):
+                return
         if simpledialog.askstring(self._t("sh_btn_relock"), self._t("sh_relock_confirm"), parent=self) != "LOCK":
             return
 
         def fn(log, progress):
-            build = self._selected_build()
-            zip_path = self._shiftos_dir() / build.filename
+            zip_path, is_custom = self._resolve_uninstall_zip()
+            log(f"Re-lock target ROM: {'local ZIP' if is_custom else 'official ShiftOS'} -> {zip_path}")
             info = ops.ensure_fastboot(self.device.serial or None, log)
             self._device_ok_for_flash(info)
             shiftos_restore.relock_stock_bootloader(info.serial, zip_path, log)
 
-        self.run_task("shiftos_restore", self._t("sh_btn_relock"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_relock_done")))
+        self._run_uninstall_task(
+            "un_step4", self._t("sh_btn_relock"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_relock_done"))
+        )
 
     # ------------------------------------------------------------------ SD card
     def _build_sd(self) -> tk.Misc:
@@ -936,7 +1292,19 @@ class VaultOsInstallerApp(tk.Tk):
         ).pack(anchor="w")
 
         a = card(sf.inner, self._t("sd_apps_card"))
-        self.apk_list = tk.Listbox(a, height=5, bg=CARD_ALT_LIST, fg=TEXT, font=FONT_MONO)
+        self.apk_list = tk.Listbox(
+            a,
+            height=5,
+            bg=CARD_ALT_LIST,
+            fg=TEXT,
+            font=FONT_MONO,
+            selectbackground=ACCENT,
+            selectforeground="#001B1A",
+            highlightthickness=1,
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
+            relief="flat",
+        )
         self.apk_list.pack(fill="x")
         for item in self.sd_apks:
             self.apk_list.insert("end", f"{item['path'].name}  [{item['package'] or '-'}]  {'mandatory' if item['mandatory'] else 'optional'}")
@@ -945,7 +1313,19 @@ class VaultOsInstallerApp(tk.Tk):
         ttk.Button(r, text=self._t("sd_remove"), command=lambda: self._remove_selected(self.apk_list, self.sd_apks)).pack(side="left", padx=6)
 
         f = card(sf.inner, self._t("sd_files_card"))
-        self.file_list = tk.Listbox(f, height=5, bg=CARD_ALT_LIST, fg=TEXT, font=FONT_MONO)
+        self.file_list = tk.Listbox(
+            f,
+            height=5,
+            bg=CARD_ALT_LIST,
+            fg=TEXT,
+            font=FONT_MONO,
+            selectbackground=ACCENT,
+            selectforeground="#001B1A",
+            highlightthickness=1,
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
+            relief="flat",
+        )
         self.file_list.pack(fill="x")
         for item in self.sd_files:
             self.file_list.insert("end", f"{item['path'].name} -> {item['target_path']}")
@@ -1038,7 +1418,20 @@ class VaultOsInstallerApp(tk.Tk):
         bar.pack(fill="x", padx=8, pady=6)
         ttk.Label(bar, text=self._t("wiki_search")).pack(side="left")
         ttk.Entry(bar, textvariable=self.gloss_query, width=40).pack(side="left", padx=6)
-        self.gloss_text = tk.Text(gloss, bg=CARD, fg=TEXT, font=FONT, wrap="word", state="disabled", padx=10, pady=10)
+        self.gloss_text = tk.Text(
+            gloss,
+            bg=CARD,
+            fg=TEXT,
+            font=FONT,
+            wrap="word",
+            state="disabled",
+            padx=12,
+            pady=10,
+            highlightthickness=1,
+            highlightbackground=BORDER,
+            highlightcolor=ACCENT,
+            relief="flat",
+        )
         self.gloss_text.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         self.gloss_text.tag_configure("term", foreground=ACCENT, font=FONT_BOLD)
         self.gloss_query.trace_add("write", lambda *_: self._render_glossary())

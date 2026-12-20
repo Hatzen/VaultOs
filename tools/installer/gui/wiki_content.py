@@ -250,18 +250,18 @@ POST_BOOT_CHECKLIST_BY_LANG: dict[str, list[str]] = {
 
 SHIFTOS_REVERT_STEPS_BY_LANG: dict[str, list[str]] = {
     "en": [
-        "Bootloader must be UNLOCKED (if locked, turn OEM unlocking ON in Android and unlock first).",
-        "Click 'Erase VaultOs AVB Key' so Stock ShiftOS can re-lock to GREEN state later.",
-        "Load ShiftOS builds and download the latest FULL ShiftOS-L OTA (e.g. 7.2.L, not incremental '_FROM_').",
-        "Prep Recovery (uses temporary USB-debug boot images from VaultOs download folder) and tap 'Apply update' -> 'Apply from ADB'.",
-        "Sideload ShiftOS-L (tap 'Yes' on 'Signature verification failed'), factory reset, and boot once before optional Stock Re-Lock.",
+        "Step 1 (Choose ROM): Load official ShiftOS-L (recommended full OTA, e.g. 7.2.L) or select any compatible SHIFTphone 8 ROM ZIP.",
+        "Step 2 (Unlock & Key): Ensure the bootloader is unlocked and click '2c  Erase VaultOs AVB Key'.",
+        "Step 3 (Flash ROM): Run '3a  Prep Recovery', tap 'Apply update' -> 'Apply from ADB', and run '3b  Sideload ROM' (tap 'Yes' on 'Signature verification failed').",
+        "In Recovery, run 'Factory reset' -> 'Format data / factory reset', then boot the new OS cleanly once.",
+        "Step 4 (Optional Reset & Lock): Optionally run '4a  Factory Reset' or '4b  Re-Lock Stock Bootloader' (official ShiftOS builds only).",
     ],
     "de": [
-        "Bootloader muss ENTSPERRT sein (falls gesperrt, erst in Android OEM-Entsperrung aktivieren und entsperren).",
-        "'VaultOs AVB-Key löschen' klicken, damit Stock ShiftOS später wieder auf GRÜN sperren kann.",
-        "ShiftOS-Versionen laden und das neueste VOLLSTÄNDIGE ShiftOS-L OTA herunterladen (z. B. 7.2.L, kein '_FROM_').",
-        "Recovery vorbereiten (nutzt temporäre USB-Debug-Boot-Images aus dem VaultOs-Ordner) und 'Apply update' -> 'Apply from ADB' wählen.",
-        "ShiftOS-L per Sideload einspielen ('Signature verification failed' mit 'Yes' bestätigen), Werksreset, einmal booten, danach optional Stock sperren.",
+        "Schritt 1 (ROM wählen): Offizielles ShiftOS-L laden (empfohlenes vollständiges OTA, z. B. 7.2.L) oder eine kompatible SHIFTphone-8-ROM-ZIP wählen.",
+        "Schritt 2 (Entsperren & Key): Sicherstellen, dass der Bootloader entsperrt ist, und '2c  VaultOs AVB-Key löschen' klicken.",
+        "Schritt 3 (ROM flashen): '3a  Recovery vorbereiten', am Handy 'Apply update' -> 'Apply from ADB' tippen und '3b  ROM per Sideload' starten ('Signature verification failed' mit 'Yes' bestätigen).",
+        "In der Recovery 'Factory reset' -> 'Format data / factory reset' ausführen und das neue System einmal sauber starten.",
+        "Schritt 4 (Optional Reset & Sperren): Optional '4a  Werksreset' oder '4b  Stock-Bootloader sperren' (nur offizielle ShiftOS-Builds).",
     ],
 }
 

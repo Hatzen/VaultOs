@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import tkinter as tk
 from tkinter import filedialog, ttk
 
@@ -11,6 +12,9 @@ from .log_store import StepLogStore
 BG = "#0D1117"
 CARD = "#161B22"
 CARD_ALT = "#1F2630"
+BORDER = "#30363D"
+SELECT_BG = "#1F3A3D"
+SCROLL_THUMB = "#2B3441"
 ACCENT = "#00D4C8"
 OK = "#2EA043"
 WARN = "#D29922"
@@ -25,14 +29,41 @@ FONT_H2 = ("Segoe UI", 12, "bold")
 FONT_MONO = ("Consolas", 9)
 
 
+def enable_windows_dpi_awareness() -> None:
+    """Enable sharp Per-Monitor DPI scaling on Windows (must run before creating Tk())."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception:
+            ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
+
+
+def get_dpi_scale(root: tk.Misc) -> float:
+    """Return effective DPI scaling factor relative to 96 DPI (minimum 1.0)."""
+    try:
+        return max(1.0, float(root.winfo_fpixels("1i")) / 96.0)
+    except tk.TclError:
+        return 1.0
+
+
 def apply_theme(root: tk.Misc) -> ttk.Style:
+    scale = get_dpi_scale(root)
     style = ttk.Style(root)
     try:
         style.theme_use("clam")
     except tk.TclError:
         pass
+
+    px = lambda v: max(1, int(round(v * scale)))
+
     root.configure(bg=BG)
-    style.configure(".", background=BG, foreground=TEXT, font=FONT)
+    style.configure(".", background=BG, foreground=TEXT, font=FONT, bordercolor=BORDER)
     style.configure("TFrame", background=BG)
     style.configure("Card.TFrame", background=CARD)
     style.configure("TLabel", background=BG, foreground=TEXT)
@@ -40,26 +71,225 @@ def apply_theme(root: tk.Misc) -> ttk.Style:
     style.configure("Muted.TLabel", background=CARD, foreground=MUTED)
     style.configure("H1.TLabel", background=BG, foreground=ACCENT, font=FONT_H1)
     style.configure("H2.TLabel", background=CARD, foreground=ACCENT, font=FONT_H2)
-    style.configure("TButton", background=CARD_ALT, foreground=TEXT, borderwidth=0, padding=(10, 6))
-    style.map("TButton", background=[("active", "#2B3441"), ("disabled", CARD)],
-              foreground=[("disabled", MUTED)])
-    style.configure("Accent.TButton", background=ACCENT, foreground="#001B1A", font=FONT_BOLD)
-    style.map("Accent.TButton", background=[("active", "#3EE6DB"), ("disabled", CARD)])
-    style.configure("Danger.TButton", background=DANGER, foreground="#1A0000", font=FONT_BOLD)
-    style.map("Danger.TButton", background=[("active", "#FF7B72"), ("disabled", CARD)])
-    style.configure("Side.TButton", background=BG, foreground=TEXT, anchor="w", padding=(14, 10))
-    style.map("Side.TButton", background=[("active", CARD_ALT)])
-    style.configure("SideActive.TButton", background=CARD_ALT, foreground=ACCENT, anchor="w", padding=(14, 10))
+    style.configure("TSeparator", background=BORDER)
+
+    # Buttons: clear semantic palette (Slate = utility, Teal = primary, Amber = caution, Red = destructive)
+    style.configure(
+        "TButton",
+        background=CARD_ALT,
+        foreground=TEXT,
+        borderwidth=1,
+        bordercolor=BORDER,
+        lightcolor=CARD_ALT,
+        darkcolor=CARD_ALT,
+        focusthickness=0,
+        padding=(px(11), px(6)),
+    )
+    style.map(
+        "TButton",
+        background=[("active", "#2B3441"), ("pressed", "#323D4D"), ("disabled", CARD)],
+        foreground=[("disabled", MUTED)],
+        bordercolor=[("active", "#484F58"), ("focus", ACCENT)],
+    )
+    style.configure(
+        "Accent.TButton",
+        background=ACCENT,
+        foreground="#001B1A",
+        borderwidth=1,
+        bordercolor=ACCENT,
+        lightcolor=ACCENT,
+        darkcolor=ACCENT,
+        focusthickness=0,
+        font=FONT_BOLD,
+        padding=(px(12), px(6)),
+    )
+    style.map(
+        "Accent.TButton",
+        background=[("active", "#3EE6DB"), ("pressed", "#00B8AD"), ("disabled", CARD)],
+        foreground=[("disabled", MUTED)],
+        bordercolor=[("disabled", BORDER)],
+    )
+    style.configure(
+        "Warn.TButton",
+        background=WARN,
+        foreground="#1A1200",
+        borderwidth=1,
+        bordercolor=WARN,
+        lightcolor=WARN,
+        darkcolor=WARN,
+        focusthickness=0,
+        font=FONT_BOLD,
+        padding=(px(12), px(6)),
+    )
+    style.map(
+        "Warn.TButton",
+        background=[("active", "#E3B341"), ("pressed", "#B88418"), ("disabled", CARD)],
+        foreground=[("disabled", MUTED)],
+        bordercolor=[("disabled", BORDER)],
+    )
+    style.configure(
+        "Danger.TButton",
+        background=DANGER,
+        foreground="#1A0000",
+        borderwidth=1,
+        bordercolor=DANGER,
+        lightcolor=DANGER,
+        darkcolor=DANGER,
+        focusthickness=0,
+        font=FONT_BOLD,
+        padding=(px(12), px(6)),
+    )
+    style.map(
+        "Danger.TButton",
+        background=[("active", "#FF7B72"), ("pressed", "#DA3633"), ("disabled", CARD)],
+        foreground=[("disabled", MUTED)],
+        bordercolor=[("disabled", BORDER)],
+    )
+
+    # Sidebar navigation buttons
+    style.configure(
+        "Side.TButton",
+        background=BG,
+        foreground=TEXT,
+        borderwidth=0,
+        focusthickness=0,
+        anchor="w",
+        padding=(px(14), px(10)),
+    )
+    style.map("Side.TButton", background=[("active", CARD_ALT)], foreground=[("active", TEXT)])
+    style.configure(
+        "SideActive.TButton",
+        background=CARD_ALT,
+        foreground=ACCENT,
+        borderwidth=0,
+        focusthickness=0,
+        anchor="w",
+        font=FONT_BOLD,
+        padding=(px(14), px(10)),
+    )
+    style.map("SideActive.TButton", background=[("active", "#2B3441")])
+
     style.configure("TCheckbutton", background=CARD, foreground=TEXT)
     style.map("TCheckbutton", background=[("active", CARD)])
-    style.configure("Horizontal.TProgressbar", troughcolor=CARD_ALT, background=ACCENT, borderwidth=0)
-    style.configure("Treeview", background=CARD, fieldbackground=CARD, foreground=TEXT, rowheight=24)
-    style.configure("Treeview.Heading", background=CARD_ALT, foreground=TEXT)
+    style.configure(
+        "Horizontal.TProgressbar",
+        troughcolor=CARD_ALT,
+        background=ACCENT,
+        borderwidth=0,
+        thickness=px(10),
+    )
+
+    # Treeview
+    style.configure(
+        "Treeview",
+        background=CARD,
+        fieldbackground=CARD,
+        foreground=TEXT,
+        bordercolor=BORDER,
+        lightcolor=CARD,
+        darkcolor=CARD,
+        rowheight=px(26),
+    )
+    style.map(
+        "Treeview",
+        background=[("selected", SELECT_BG)],
+        foreground=[("selected", TEXT)],
+    )
+    style.configure(
+        "Treeview.Heading",
+        background=CARD_ALT,
+        foreground=TEXT,
+        bordercolor=BORDER,
+        font=FONT_BOLD,
+        padding=(px(6), px(4)),
+    )
+    style.map("Treeview.Heading", background=[("active", "#2B3441")])
+
+    # Notebook tabs
     style.configure("TNotebook", background=BG, borderwidth=0)
-    style.configure("TNotebook.Tab", background=CARD, foreground=TEXT, padding=(12, 6))
-    style.map("TNotebook.Tab", background=[("selected", CARD_ALT)], foreground=[("selected", ACCENT)])
-    style.configure("TEntry", fieldbackground=CARD_ALT, foreground=TEXT)
-    style.configure("TCombobox", fieldbackground=CARD_ALT, foreground=TEXT)
+    style.configure(
+        "TNotebook.Tab",
+        background=CARD,
+        foreground=MUTED,
+        bordercolor=BORDER,
+        padding=(px(14), px(7)),
+    )
+    style.map(
+        "TNotebook.Tab",
+        background=[("selected", CARD_ALT), ("active", "#1C222B")],
+        foreground=[("selected", ACCENT), ("active", TEXT)],
+    )
+
+    # High-contrast Entry & Combobox (fixes clam readonly white-on-light-gray issue)
+    style.configure(
+        "TEntry",
+        fieldbackground=CARD_ALT,
+        background=CARD_ALT,
+        foreground=TEXT,
+        insertcolor=TEXT,
+        bordercolor=BORDER,
+        lightcolor=BORDER,
+        darkcolor=BORDER,
+        selectbackground=ACCENT,
+        selectforeground="#001B1A",
+        padding=(px(6), px(4)),
+    )
+    style.map(
+        "TEntry",
+        fieldbackground=[("disabled", CARD)],
+        foreground=[("disabled", MUTED)],
+        bordercolor=[("focus", ACCENT)],
+    )
+
+    style.configure(
+        "TCombobox",
+        fieldbackground=CARD_ALT,
+        background=CARD_ALT,
+        foreground=TEXT,
+        arrowcolor=ACCENT,
+        bordercolor=BORDER,
+        lightcolor=BORDER,
+        darkcolor=BORDER,
+        insertcolor=TEXT,
+        selectbackground=CARD_ALT,
+        selectforeground=TEXT,
+        padding=(px(6), px(4)),
+    )
+    style.map(
+        "TCombobox",
+        fieldbackground=[("readonly", CARD_ALT), ("focus", CARD_ALT), ("disabled", CARD)],
+        background=[("readonly", CARD_ALT), ("active", "#2B3441"), ("disabled", CARD)],
+        foreground=[("readonly", TEXT), ("focus", TEXT), ("disabled", MUTED)],
+        selectbackground=[("readonly", CARD_ALT), ("focus", CARD_ALT)],
+        selectforeground=[("readonly", TEXT), ("focus", TEXT)],
+        arrowcolor=[("readonly", ACCENT), ("active", "#3EE6DB"), ("disabled", MUTED)],
+        bordercolor=[("focus", ACCENT), ("active", "#484F58")],
+    )
+    root.option_add("*TCombobox*Listbox.background", CARD_ALT)
+    root.option_add("*TCombobox*Listbox.foreground", TEXT)
+    root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+    root.option_add("*TCombobox*Listbox.selectForeground", "#001B1A")
+    root.option_add("*TCombobox*Listbox.font", FONT)
+    root.option_add("*TCombobox*Listbox.relief", "flat")
+    root.option_add("*TCombobox*Listbox.borderWidth", 1)
+
+    # Dark scrollbars
+    for orient in ("Vertical", "Horizontal"):
+        style.configure(
+            f"{orient}.TScrollbar",
+            troughcolor=BG,
+            background=SCROLL_THUMB,
+            bordercolor=BG,
+            lightcolor=SCROLL_THUMB,
+            darkcolor=SCROLL_THUMB,
+            arrowcolor=TEXT,
+            gripcount=0,
+        )
+        style.map(
+            f"{orient}.TScrollbar",
+            background=[("active", "#3D4856"), ("pressed", ACCENT)],
+            arrowcolor=[("active", ACCENT)],
+        )
     return style
 
 
@@ -93,25 +323,59 @@ class ScrollFrame(ttk.Frame):
         self.canvas.yview_scroll(int(-event.delta / 120) * 3, "units")
 
 
+def _bind_dynamic_wrap(lbl: tk.Widget, parent: tk.Misc, min_wrap: int = 280, margin: int = 36) -> None:
+    def _on_cfg(event: tk.Event) -> None:
+        if not lbl.winfo_exists():
+            return
+        w = max(min_wrap, int(event.width) - margin)
+        try:
+            if int(lbl.cget("wraplength")) != w:
+                lbl.configure(wraplength=w)
+        except (tk.TclError, ValueError):
+            pass
+
+    parent.bind("<Configure>", _on_cfg, add="+")
+
+
 def card(parent: tk.Misc, title: str | None = None) -> ttk.Frame:
-    frame = ttk.Frame(parent, style="Card.TFrame", padding=14)
-    frame.pack(fill="x", padx=14, pady=8)
+    scale = get_dpi_scale(parent)
+    outer = tk.Frame(parent, bg=BORDER, bd=0, highlightthickness=0)
+    outer.pack(fill="x", padx=int(round(14 * scale)), pady=int(round(7 * scale)))
+    frame = ttk.Frame(outer, style="Card.TFrame", padding=int(round(14 * scale)))
+    frame.pack(fill="x", padx=1, pady=1)
     if title:
-        ttk.Label(frame, text=title, style="H2.TLabel").pack(anchor="w", pady=(0, 6))
+        ttk.Label(frame, text=title, style="H2.TLabel").pack(anchor="w", pady=(0, int(round(6 * scale))))
     return frame
 
 
 def paragraph(parent: tk.Misc, text: str, muted: bool = False) -> ttk.Label:
-    lbl = ttk.Label(parent, text=text, style="Muted.TLabel" if muted else "Card.TLabel",
-                    wraplength=720, justify="left")
-    lbl.pack(anchor="w", pady=2)
+    init_wrap = int(round(760 * get_dpi_scale(parent)))
+    lbl = ttk.Label(
+        parent,
+        text=text,
+        style="Muted.TLabel" if muted else "Card.TLabel",
+        wraplength=init_wrap,
+        justify="left",
+    )
+    lbl.pack(anchor="w", fill="x", pady=2)
+    _bind_dynamic_wrap(lbl, parent, min_wrap=280, margin=int(round(36 * get_dpi_scale(parent))))
     return lbl
 
 
 def colored_label(parent: tk.Misc, text: str, color: str, bold: bool = True) -> tk.Label:
-    lbl = tk.Label(parent, text=text, bg=CARD, fg=color, font=FONT_BOLD if bold else FONT,
-                   wraplength=720, justify="left", anchor="w")
-    lbl.pack(anchor="w", pady=(6, 2))
+    init_wrap = int(round(760 * get_dpi_scale(parent)))
+    lbl = tk.Label(
+        parent,
+        text=text,
+        bg=CARD,
+        fg=color,
+        font=FONT_BOLD if bold else FONT,
+        wraplength=init_wrap,
+        justify="left",
+        anchor="w",
+    )
+    lbl.pack(anchor="w", fill="x", pady=(6, 2))
+    _bind_dynamic_wrap(lbl, parent, min_wrap=280, margin=int(round(36 * get_dpi_scale(parent))))
     return lbl
 
 

@@ -47,7 +47,7 @@ STEP_LABELS: dict[str, dict[str, str]] = {
         "step3_install": "Step 3: Install & Test VaultOs",
         "step4_lock": "Step 4: Lock Bootloader",
         "step5_done": "Step 5: Done & Next Steps",
-        "shiftos_restore": "Factory Reset & ShiftOS-L",
+        "shiftos_restore": "Uninstall VaultOs (Optional)",
         "sd_prep": "Prepare SD Card",
     },
     "de": {
@@ -57,7 +57,7 @@ STEP_LABELS: dict[str, dict[str, str]] = {
         "step3_install": "Schritt 3: VaultOs installieren & testen",
         "step4_lock": "Schritt 4: Bootloader sperren",
         "step5_done": "Schritt 5: Fertig & Nächste Schritte",
-        "shiftos_restore": "Werksreset & ShiftOS-L",
+        "shiftos_restore": "VaultOs deinstallieren (Optional)",
         "sd_prep": "SD-Karte vorbereiten",
     },
 }
@@ -75,8 +75,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "lang_label": "Language:",
         "sec_download": "1  Download VaultOs",
         "sec_install": "2  Install VaultOs",
-        "sec_shiftos": "3  Factory Reset & ShiftOS-L",
-        "sec_sd": "4  Prepare SD Card",
+        "sec_sd": "3  Prepare SD Card",
+        "sec_shiftos": "Uninstall VaultOs (Optional)",
         "sec_wiki": "Wiki & Glossary",
         "wiz_1": "1  Setup",
         "wiz_2": "2  Unlock",
@@ -286,35 +286,119 @@ STRINGS: dict[str, dict[str, str]] = {
         "s5_next_title": "Recommended Next Steps",
         "s5_open_wiki": "Open Wiki & Glossary",
         "s5_open_sd": "Prepare SD Card",
-        # ShiftOS section
-        "sh_title": "Factory Reset & Revert to Official ShiftOS-L",
-        "sh_warn_untested": (
-            "IMPORTANT: The ShiftOS-L revert wizard is safety-gated (erases avb_custom_key and checks anti-rollback), "
-            "but run a live round-trip test on hardware before demonstrating it publicly."
+        # Uninstall VaultOs (Optional) 4-step wizard
+        "un_1": "1  Choose ROM",
+        "un_2": "2  Unlock & Key",
+        "un_3": "3  Flash ROM",
+        "un_4": "4  Reset & Lock",
+        "un_next_2": "Next: Step 2",
+        "un_next_3": "Next: Step 3",
+        "un_next_4": "Next: Step 4",
+        "un_color_legend": (
+            "Button colors:  Teal = main action   •   Slate = utility / next   •   "
+            "Amber = caution (erase AVB key)   •   Red = destructive (wipe / lock)"
         ),
+        "sh_title": "Uninstall VaultOs (Optional)",
         "sh_intro": (
-            "Lets you wipe user data (unlocked) or flash an official ShiftOS-L / ShiftOS-G OTA from "
-            "downloads.shiftphones.com/otter. Always erase VaultOs's custom AVB key before re-locking on Stock ShiftOS."
+            "Replace VaultOs with official ShiftOS-L (easiest & recommended) or any other compatible "
+            "SHIFTphone 8 ('otter') ROM ZIP. Always erase VaultOs's custom AVB key before booting or re-locking Stock ShiftOS."
         ),
-        "sh_screen_title": "Expected Recovery Warning When Reverting",
+        "un_s1_title": "Step 1 of 4: Choose Target ROM",
+        "un_s1_intro": (
+            "Choose the official ShiftOS-L / ShiftOS-G build from downloads.shiftphones.com/otter (recommended), "
+            "or select any compatible SHIFTphone 8 ROM ZIP file already on your computer."
+        ),
+        "un_src_shiftos": "Option A: Official ShiftOS-L / ShiftOS-G (downloads.shiftphones.com — Recommended)",
+        "un_src_custom": "Option B: Local ROM ZIP file from my computer (any compatible SHIFTphone 8 ROM)",
+        "un_s1_tool_1": "Fetches the official ShiftOS build list (full OTAs listed first; avoid '_FROM_' incremental ZIPs).",
+        "un_s1_tool_2": "Downloads the selected ZIP to ~/.vaultos/downloads/shiftos and logs its SHA-256 checksum.",
+        "un_s1_custom_lbl": "Local ROM ZIP:",
+        "un_s1_custom_hint": (
+            "Only flash ROM ZIPs explicitly built for SHIFTphone 8 ('otter'). "
+            "Stock bootloader re-locking in Step 4 is only safe with official factory-signed ShiftOS ZIPs."
+        ),
+        "un_s1_no_rom": "No ROM selected yet. Load & download a ShiftOS build or pick a local ROM ZIP.",
+        "un_s1_selected_shiftos": "Selected ROM: {label} — {status}",
+        "un_s1_selected_custom": "Selected ROM: Local ZIP — {path}",
+        "un_s1_dl_ok": "downloaded and ready",
+        "un_s1_dl_no": "not downloaded yet",
+        "un_s1_pick_title": "Select ROM ZIP for SHIFTphone 8 (otter)",
+        "un_s2_title": "Step 2 of 4: Unlock Bootloader & Erase VaultOs AVB Key",
+        "un_s2_intro": (
+            "To replace VaultOs, the bootloader must be unlocked and the enrolled VaultOs AVB key must be erased "
+            "so the new OS (or Stock ShiftOS) can boot and optionally re-lock cleanly."
+        ),
+        "un_s2_chk_1": "If bootloader is locked: 'OEM unlocking' is turned ON in Android Developer Options.",
+        "un_s2_chk_2": "I backed up all important data from the phone.",
+        "un_s2_chk_3": "Phone is connected via a USB data cable in Fastboot mode (Power + Volume Up).",
+        "un_s2_tool_1": "2a checks model ('otter') and current bootloader lock state.",
+        "un_s2_tool_2": "2b triggers 'fastboot flashing unlock' if locked (confirm on phone with Volume + Power).",
+        "un_s2_tool_3": "2c erases VaultOs's enrolled avb_custom_key partition slot (safe while unlocked).",
+        "un_s2_btn_check": "2a  Check Device State",
+        "un_s2_btn_unlock": "2b  Unlock Bootloader",
+        "un_s2_btn_erase_key": "2c  Erase VaultOs AVB Key",
+        "un_s2_already_unlocked": "Bootloader is already unlocked. Continue with '2c  Erase VaultOs AVB Key'.",
+        "un_s2_check_result": "Device: {summary}",
+        "un_s3_title": "Step 3 of 4: Flash Selected ROM via Recovery",
+        "un_s3_intro": (
+            "Prepares Recovery with temporary USB-debug boot images (from your VaultOs download folder) so your PC "
+            "can send the selected ROM ZIP over ADB sideload."
+        ),
+        "un_s3_custom_warn": (
+            "NOTE: A local ROM ZIP is selected. Double-check that it is specifically built for SHIFTphone 8 ('otter') "
+            "and comes from a source you trust."
+        ),
+        "un_s3_a_title": "3a  Prepare Recovery (USB Sideload)",
+        "un_s3_a_tool": "Flashes temporary USB-debug boot/vendor_boot + dtbo to the current slot and reboots into Recovery.",
+        "un_s3_a_btn": "3a  Prep Recovery",
+        "un_s3_b_title": "3b  Sideload Selected ROM",
+        "un_s3_b_btn": "3b  Sideload ROM",
+        "un_s3_b_tool": "Streams the selected ROM ZIP into Recovery via ADB sideload (~5–8 min).",
+        "un_s3_b_chk_1": "In Recovery, tap 'Apply update' -> 'Apply from ADB'.",
+        "un_s3_b_chk_2": "If Recovery shows 'Signature verification failed', tap 'Yes / Install anyway' (expected when leaving VaultOs).",
+        "un_s3_b_chk_3": "After transfer completes, tap 'Factory reset' -> 'Format data / factory reset'.",
+        "un_s3_b_chk_4": "Tap 'Reboot system now' and confirm the new OS reaches the home screen cleanly.",
+        "un_s3_rec_msg": "Phone is rebooting into Recovery. Select 'Apply update' -> 'Apply from ADB', then click '3b  Sideload ROM'.",
+        "un_s3_sideload_done": "Transfer finished! In Recovery run 'Factory reset' -> 'Format data / factory reset', then 'Reboot system now'.",
+        "un_s4_title": "Step 4 of 4: Factory Reset & Optional Stock Re-Lock",
+        "un_s4_intro": (
+            "Once the new OS boots cleanly, you are done — or you can run a fastboot wipe or re-lock the bootloader "
+            "back to Stock ShiftOS (Green Verified Boot)."
+        ),
+        "un_s4_wipe_title": "4a  Optional: Factory Reset Only (Bootloader Unlocked)",
+        "un_s4_wipe_desc": "Runs 'fastboot -w' to erase userdata and metadata while leaving the bootloader unlocked.",
+        "un_s4_lock_title": "4b  Optional: Re-Lock Stock Bootloader (Official ShiftOS Only)",
+        "un_s4_lock_desc": (
+            "Verifies get_unlock_ability == 1 and anti-rollback parity against the selected ShiftOS ZIP, erases "
+            "avb_custom_key, runs 'fastboot -w', and triggers 'fastboot flashing lock' (Green Verified Boot)."
+        ),
+        "un_s4_custom_lock_warn": (
+            "CAUTION: A local ROM ZIP is selected. Only re-lock if this ZIP is an official factory-signed ShiftOS build. "
+            "Locking a third-party custom ROM without its enrolled AVB key causes a Red Verified Boot error!"
+        ),
+        "un_s4_chk_1": "The new ShiftOS booted cleanly at least once and reaches the home screen.",
+        "un_s4_chk_2": "'OEM unlocking' is turned ON in Android Developer Options.",
+        "un_s4_chk_3": "I understand all user data will be erased again when locking.",
+        "un_s4_need_checks": "Please check all three confirmation boxes before re-locking.",
+        "sh_screen_title": "Expected Recovery Warning When Leaving VaultOs",
         "sh_screen_desc": (
-            "When sideloading official ShiftOS-L inside VaultOs/Lineage Recovery, you will likely see "
+            "When sideloading ShiftOS-L or another ROM inside VaultOs/Lineage Recovery, you will likely see "
             "'Signature verification failed'. This is expected because Recovery checks for the VaultOs OTA key — "
-            "tap 'Yes / Install anyway' (only when downloaded directly from downloads.shiftphones.com)."
+            "tap 'Yes / Install anyway' (only for trusted SHIFTphone 8 ROMs such as downloads.shiftphones.com)."
         ),
-        "sh_btn_fetch": "1. Load ShiftOS Builds",
-        "sh_btn_dl": "2. Download Selected",
-        "sh_btn_wipe": "Factory Reset Only (fastboot -w)",
-        "sh_btn_erase_key": "Erase VaultOs AVB Key",
-        "sh_btn_prep": "3. Prep Recovery",
-        "sh_btn_sideload": "4. Sideload ShiftOS",
-        "sh_btn_relock": "5. Re-Lock Stock Bootloader",
+        "sh_btn_fetch": "1a  Load ShiftOS Builds",
+        "sh_btn_dl": "1b  Download Selected",
+        "sh_btn_wipe": "4a  Factory Reset (fastboot -w)",
+        "sh_btn_erase_key": "2c  Erase VaultOs AVB Key",
+        "sh_btn_prep": "3a  Prep Recovery",
+        "sh_btn_sideload": "3b  Sideload ROM",
+        "sh_btn_relock": "4b  Re-Lock Stock Bootloader",
         "sh_erase_confirm": "Erase the enrolled VaultOs avb_custom_key (required before re-locking on Stock ShiftOS)?",
-        "sh_erase_done": "VaultOs avb_custom_key erased. You can now install and (optionally) re-lock on ShiftOS-L.",
+        "sh_erase_done": "VaultOs avb_custom_key erased. You can now proceed to Step 3 (Flash ROM).",
         "sh_wipe_confirm": "ALL user data on the phone will be erased. Continue?",
         "sh_wipe_done": "User data and metadata erased.",
         "sh_relock_confirm": (
-            "This checks anti-rollback parity against the selected ShiftOS ZIP, erases avb_custom_key, "
+            "This checks anti-rollback parity against the selected ROM ZIP, erases avb_custom_key, "
             "wipes userdata/metadata (fastboot -w), and runs 'fastboot flashing lock'.\nType LOCK to confirm:"
         ),
         "sh_relock_done": (
@@ -378,8 +462,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "lang_label": "Sprache:",
         "sec_download": "1  VaultOs herunterladen",
         "sec_install": "2  VaultOs installieren",
-        "sec_shiftos": "3  Werksreset & ShiftOS-L",
-        "sec_sd": "4  SD-Karte vorbereiten",
+        "sec_sd": "3  SD-Karte vorbereiten",
+        "sec_shiftos": "VaultOs deinstallieren (Optional)",
         "sec_wiki": "Wiki & Glossar",
         "wiz_1": "1  Vorbereitung",
         "wiz_2": "2  Entsperren",
@@ -583,34 +667,118 @@ STRINGS: dict[str, dict[str, str]] = {
         "s5_next_title": "Empfohlene nächste Schritte",
         "s5_open_wiki": "Wiki & Glossar öffnen",
         "s5_open_sd": "SD-Karte vorbereiten",
-        "sh_title": "Werksreset & Zurück zu offiziellem ShiftOS-L",
-        "sh_warn_untested": (
-            "WICHTIG: Der ShiftOS-L-Rückweg enthält Sicherheitsprüfungen (löscht avb_custom_key und prüft Anti-Rollback), "
-            "sollte aber vor einem öffentlichen Video einmal komplett auf echter Hardware getestet werden."
+        "un_1": "1  ROM wählen",
+        "un_2": "2  Entsperren & Key",
+        "un_3": "3  ROM flashen",
+        "un_4": "4  Reset & Sperren",
+        "un_next_2": "Weiter zu Schritt 2",
+        "un_next_3": "Weiter zu Schritt 3",
+        "un_next_4": "Weiter zu Schritt 4",
+        "un_color_legend": (
+            "Tastenfarben:  Türkis = Hauptschritt   •   Grau = Hilfsaktion / Weiter   •   "
+            "Gelb = Vorsicht (AVB-Key löschen)   •   Rot = Löschend (Wipe / Sperren)"
         ),
+        "sh_title": "VaultOs deinstallieren (Optional)",
         "sh_intro": (
-            "Löscht Nutzerdaten (entsperrt) oder spielt ein offizielles ShiftOS-L / ShiftOS-G OTA von "
-            "downloads.shiftphones.com/otter ein. Lösche vor einem Stock-Re-Lock unbedingt den VaultOs-AVB-Key."
+            "Ersetzt VaultOs durch das offizielle ShiftOS-L (am einfachsten & empfohlen) oder eine beliebige andere "
+            "kompatible SHIFTphone-8-ROM-ZIP ('otter'). Lösche vor dem Starten oder Re-Lock von Stock ShiftOS immer den VaultOs-AVB-Key."
         ),
-        "sh_screen_title": "Erwartete Recovery-Warnung beim Zurückwechseln",
+        "un_s1_title": "Schritt 1 von 4: Ziel-ROM wählen",
+        "un_s1_intro": (
+            "Wähle das offizielle ShiftOS-L / ShiftOS-G von downloads.shiftphones.com/otter (empfohlen) "
+            "oder eine beliebige kompatible SHIFTphone-8-ROM-ZIP von deinem Computer."
+        ),
+        "un_src_shiftos": "Option A: Offizielles ShiftOS-L / ShiftOS-G (downloads.shiftphones.com — Empfohlen)",
+        "un_src_custom": "Option B: Lokale ROM-ZIP von meinem Computer (beliebiges kompatibles SHIFTphone-8-ROM)",
+        "un_s1_tool_1": "Lädt die offizielle ShiftOS-Build-Liste (vollständige OTAs zuerst; inkrementelle '_FROM_'-ZIPs meiden).",
+        "un_s1_tool_2": "Lädt die gewählte ZIP nach ~/.vaultos/downloads/shiftos und protokolliert die SHA-256-Prüfsumme.",
+        "un_s1_custom_lbl": "Lokale ROM-ZIP:",
+        "un_s1_custom_hint": (
+            "Nur ROM-ZIPs speziell für das SHIFTphone 8 ('otter') flashen. "
+            "Das Stock-Bootloader-Sperren in Schritt 4 ist nur für offiziell signierte ShiftOS-ZIPs sicher."
+        ),
+        "un_s1_no_rom": "Noch kein ROM gewählt. ShiftOS laden & herunterladen oder lokale ROM-ZIP wählen.",
+        "un_s1_selected_shiftos": "Gewähltes ROM: {label} — {status}",
+        "un_s1_selected_custom": "Gewähltes ROM: Lokale ZIP — {path}",
+        "un_s1_dl_ok": "heruntergeladen und bereit",
+        "un_s1_dl_no": "noch nicht heruntergeladen",
+        "un_s1_pick_title": "ROM-ZIP für SHIFTphone 8 (otter) wählen",
+        "un_s2_title": "Schritt 2 von 4: Bootloader entsperren & VaultOs-AVB-Key löschen",
+        "un_s2_intro": (
+            "Zum Ersetzen von VaultOs muss der Bootloader entsperrt und der hinterlegte VaultOs-AVB-Key gelöscht werden, "
+            "damit das neue System (oder Stock ShiftOS) sauber starten und optional wieder gesperrt werden kann."
+        ),
+        "un_s2_chk_1": "Falls der Bootloader gesperrt ist: 'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
+        "un_s2_chk_2": "Ich habe alle wichtigen Daten gesichert.",
+        "un_s2_chk_3": "Handy ist per USB-Datenkabel im Fastboot-Modus verbunden (Power + Lauter).",
+        "un_s2_tool_1": "2a prüft Modell ('otter') und aktuellen Bootloader-Status.",
+        "un_s2_tool_2": "2b startet bei Bedarf 'fastboot flashing unlock' (am Handy mit Lautstärke + Power bestätigen).",
+        "un_s2_tool_3": "2c löscht den hinterlegten VaultOs avb_custom_key (im entsperrten Zustand sicher).",
+        "un_s2_btn_check": "2a  Gerätestatus prüfen",
+        "un_s2_btn_unlock": "2b  Bootloader entsperren",
+        "un_s2_btn_erase_key": "2c  VaultOs AVB-Key löschen",
+        "un_s2_already_unlocked": "Bootloader ist bereits entsperrt. Weiter mit '2c  VaultOs AVB-Key löschen'.",
+        "un_s2_check_result": "Gerät: {summary}",
+        "un_s3_title": "Schritt 3 von 4: Gewähltes ROM per Recovery flashen",
+        "un_s3_intro": (
+            "Bereitet die Recovery mit temporären USB-Debug-Boot-Images (aus dem VaultOs-Download-Ordner) vor, "
+            "damit die gewählte ROM-ZIP per ADB-Sideload übertragen werden kann."
+        ),
+        "un_s3_custom_warn": (
+            "HINWEIS: Es ist eine lokale ROM-ZIP gewählt. Prüfe, dass sie ausdrücklich für das SHIFTphone 8 ('otter') "
+            "gebaut wurde und aus einer vertrauenswürdigen Quelle stammt."
+        ),
+        "un_s3_a_title": "3a  Recovery vorbereiten (USB-Sideload)",
+        "un_s3_a_tool": "Flasht temporäre USB-Debug boot/vendor_boot + dtbo in den aktuellen Slot und startet in die Recovery.",
+        "un_s3_a_btn": "3a  Recovery vorbereiten",
+        "un_s3_b_title": "3b  Gewähltes ROM per Sideload",
+        "un_s3_b_btn": "3b  ROM per Sideload",
+        "un_s3_b_tool": "Überträgt die gewählte ROM-ZIP per ADB-Sideload in die Recovery (~5–8 Min.).",
+        "un_s3_b_chk_1": "In der Recovery 'Apply update' -> 'Apply from ADB' wählen.",
+        "un_s3_b_chk_2": "Bei 'Signature verification failed': 'Yes / Install anyway' tippen (normal beim Verlassen von VaultOs).",
+        "un_s3_b_chk_3": "Nach Abschluss 'Factory reset' -> 'Format data / factory reset' ausführen.",
+        "un_s3_b_chk_4": "'Reboot system now' tippen und prüfen, ob das neue System sauber bis zum Homescreen startet.",
+        "un_s3_rec_msg": "Handy startet in die Recovery. Wähle 'Apply update' -> 'Apply from ADB' und klicke dann '3b  ROM per Sideload'.",
+        "un_s3_sideload_done": "Übertragung fertig! In der Recovery 'Factory reset' -> 'Format data / factory reset' ausführen, dann 'Reboot system now'.",
+        "un_s4_title": "Schritt 4 von 4: Werksreset & optionales Stock-Sperren",
+        "un_s4_intro": (
+            "Sobald das neue System sauber startet, bist du fertig — optional kannst du per Fastboot zurücksetzen "
+            "oder den Bootloader wieder auf Stock ShiftOS sperren (Green Verified Boot)."
+        ),
+        "un_s4_wipe_title": "4a  Optional: Nur Werksreset (Bootloader entsperrt)",
+        "un_s4_wipe_desc": "Führt 'fastboot -w' aus, um userdata und metadata zu löschen (Bootloader bleibt offen).",
+        "un_s4_lock_title": "4b  Optional: Stock-Bootloader sperren (nur offizielles ShiftOS)",
+        "un_s4_lock_desc": (
+            "Prüft get_unlock_ability == 1 und Anti-Rollback gegen die gewählte ShiftOS-ZIP, löscht avb_custom_key, "
+            "führt 'fastboot -w' aus und sperrt mit 'fastboot flashing lock' (Green Verified Boot)."
+        ),
+        "un_s4_custom_lock_warn": (
+            "VORSICHT: Es ist eine lokale ROM-ZIP gewählt. Sperre nur, wenn es sich um ein offizielles, werkseitig "
+            "signiertes ShiftOS-Build handelt (Drittanbieter-ROMs ohne eigenen AVB-Key führen zum Red State!)."
+        ),
+        "un_s4_chk_1": "Das neue ShiftOS ist mindestens einmal sauber bis zum Homescreen gestartet.",
+        "un_s4_chk_2": "'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
+        "un_s4_chk_3": "Mir ist bewusst, dass beim Sperren erneut alle Nutzerdaten gelöscht werden.",
+        "un_s4_need_checks": "Bitte hake vor dem Sperren alle drei Bestätigungspunkte ab.",
+        "sh_screen_title": "Erwartete Recovery-Warnung beim Verlassen von VaultOs",
         "sh_screen_desc": (
-            "Beim Sideload von ShiftOS-L in der VaultOs-/Lineage-Recovery erscheint voraussichtlich "
+            "Beim Sideload von ShiftOS-L oder einem anderen ROM in der VaultOs-/Lineage-Recovery erscheint voraussichtlich "
             "'Signature verification failed'. Das ist normal, weil die Recovery den VaultOs-Key erwartet — "
-            "bei Downloads direkt von downloads.shiftphones.com mit 'Yes / Install anyway' bestätigen."
+            "bei vertrauenswürdigen SHIFTphone-8-ROMs (z. B. downloads.shiftphones.com) mit 'Yes / Install anyway' bestätigen."
         ),
-        "sh_btn_fetch": "1. ShiftOS-Versionen laden",
-        "sh_btn_dl": "2. Ausgewählte laden",
-        "sh_btn_wipe": "Nur Werksreset (fastboot -w)",
-        "sh_btn_erase_key": "VaultOs AVB-Key löschen",
-        "sh_btn_prep": "3. Recovery vorbereiten",
-        "sh_btn_sideload": "4. ShiftOS per Sideload",
-        "sh_btn_relock": "5. Stock-Bootloader sperren",
+        "sh_btn_fetch": "1a  ShiftOS-Versionen laden",
+        "sh_btn_dl": "1b  Ausgewählte laden",
+        "sh_btn_wipe": "4a  Werksreset (fastboot -w)",
+        "sh_btn_erase_key": "2c  VaultOs AVB-Key löschen",
+        "sh_btn_prep": "3a  Recovery vorbereiten",
+        "sh_btn_sideload": "3b  ROM per Sideload",
+        "sh_btn_relock": "4b  Stock-Bootloader sperren",
         "sh_erase_confirm": "Hinterlegten VaultOs avb_custom_key löschen (nötig vor Re-Lock mit Stock ShiftOS)?",
-        "sh_erase_done": "VaultOs avb_custom_key gelöscht. ShiftOS-L kann nun installiert und optional wieder gesperrt werden.",
+        "sh_erase_done": "VaultOs avb_custom_key gelöscht. Weiter mit Schritt 3 (ROM flashen).",
         "sh_wipe_confirm": "ALLE Daten auf dem Handy werden gelöscht. Fortfahren?",
         "sh_wipe_done": "Nutzerdaten und Metadaten gelöscht.",
         "sh_relock_confirm": (
-            "Prüft Anti-Rollback gegen die gewählte ShiftOS-ZIP, löscht avb_custom_key, "
+            "Prüft Anti-Rollback gegen die gewählte ROM-ZIP, löscht avb_custom_key, "
             "führt 'fastboot -w' aus und sperrt mit 'fastboot flashing lock'.\nTippe LOCK zur Bestätigung:"
         ),
         "sh_relock_done": (
