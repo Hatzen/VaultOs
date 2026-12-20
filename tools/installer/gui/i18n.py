@@ -1,0 +1,674 @@
+"""English-first localization (EN default, DE optional) with persisted preference."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+SETTINGS_PATH = Path.home() / ".vaultos" / "gui_settings.json"
+DEFAULT_LANG = "en"
+SUPPORTED_LANGS = ("en", "de")
+
+
+def load_lang() -> str:
+    try:
+        if SETTINGS_PATH.exists():
+            data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+            lang = str(data.get("lang", DEFAULT_LANG)).lower()
+            if lang in SUPPORTED_LANGS:
+                return lang
+    except (OSError, ValueError):
+        pass
+    return DEFAULT_LANG
+
+
+def save_lang(lang: str) -> None:
+    if lang not in SUPPORTED_LANGS:
+        return
+    try:
+        SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if SETTINGS_PATH.exists():
+            try:
+                data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                data = {}
+        data["lang"] = lang
+        SETTINGS_PATH.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+STEP_LABELS: dict[str, dict[str, str]] = {
+    "en": {
+        "download": "Download VaultOs",
+        "step1_prep": "Step 1: Setup & Drivers",
+        "step2_unlock": "Step 2: Unlock Bootloader",
+        "step3_install": "Step 3: Install & Test VaultOs",
+        "step4_lock": "Step 4: Lock Bootloader",
+        "step5_done": "Step 5: Done & Next Steps",
+        "shiftos_restore": "Factory Reset & ShiftOS-L",
+        "sd_prep": "Prepare SD Card",
+    },
+    "de": {
+        "download": "VaultOs herunterladen",
+        "step1_prep": "Schritt 1: Vorbereitung & Treiber",
+        "step2_unlock": "Schritt 2: Bootloader entsperren",
+        "step3_install": "Schritt 3: VaultOs installieren & testen",
+        "step4_lock": "Schritt 4: Bootloader sperren",
+        "step5_done": "Schritt 5: Fertig & Nächste Schritte",
+        "shiftos_restore": "Werksreset & ShiftOS-L",
+        "sd_prep": "SD-Karte vorbereiten",
+    },
+}
+
+STRINGS: dict[str, dict[str, str]] = {
+    "en": {
+        "app_title": "VaultOs Installer — SHIFTphone 8",
+        "all_logs": "All Logs",
+        "check_device": "Check Device",
+        "ready": "Ready",
+        "no_device_checked": "No device checked",
+        "no_device_found": "No device detected",
+        "unlocked_word": "unlocked",
+        "locked_word": "locked",
+        "lang_label": "Language:",
+        "sec_download": "1  Download VaultOs",
+        "sec_install": "2  Install VaultOs",
+        "sec_shiftos": "3  Factory Reset & ShiftOS-L",
+        "sec_sd": "4  Prepare SD Card",
+        "sec_wiki": "Wiki & Glossary",
+        "wiz_1": "1  Setup",
+        "wiz_2": "2  Unlock",
+        "wiz_3": "3  Install",
+        "wiz_4": "4  Lock",
+        "wiz_5": "5  Done",
+        "btn_logs_step": "Logs for this step",
+        "btn_refresh": "Refresh",
+        "btn_copy": "Copy to clipboard",
+        "btn_export": "Save as .txt (bug report)",
+        "btn_browse": "Browse...",
+        "btn_next_2": "Next: Step 2",
+        "btn_next_3": "Next: Step 3",
+        "btn_next_4": "Next: Step 4",
+        "btn_next_5": "Next: Step 5",
+        "no_logs_yet": "(No log entries for this step yet.)",
+        "logs_title": "Logs — {title}",
+        "all_steps": "All steps",
+        "you_do": "YOU DO (check off each item):",
+        "tool_does": "THIS TOOL DOES:",
+        "please_wait_title": "Please wait",
+        "please_wait_msg": "Another task is already running.",
+        "task_done": "{title}: done",
+        "task_failed": "{title}: FAILED",
+        "err_title": "Error",
+        "err_show_logs": "{err}\n\nOpen the logs for this step?",
+        "not_sp8_title": "WARNING: Not a SHIFTphone 8!",
+        "not_sp8_body": (
+            "The connected device reports '{product}', expected 'otter' (SHIFTphone 8).\n\n"
+            "VaultOs images are built ONLY for the SHIFTphone 8. Flashing them to another phone "
+            "can permanently brick it.\n\nContinue anyway at your own risk?"
+        ),
+        # Download section
+        "dl_title": "Download VaultOs Release",
+        "dl_intro": (
+            "Downloads the latest VaultOs release from GitHub (Hatzen/VaultOs), including all images, "
+            "the custom AVB key, release flags, and SHA-256 checksums. Every file is cryptographically verified."
+        ),
+        "dl_dest": "Target folder:",
+        "dl_tag": "Release tag (empty = latest):",
+        "dl_btn": "Download & Verify",
+        "dl_done_title": "Download Complete",
+        "dl_done_locked_ok": "Release {tag} downloaded and verified.\nThis release supports a LOCKED bootloader.",
+        "dl_done_locked_no": "Release {tag} downloaded and verified.\nUNLOCKED BOOTLOADER ONLY: {reason}",
+        # Step 1
+        "s1_title": "Step 1 of 5: Setup & Drivers",
+        "s1_intro": (
+            "We verify that adb & fastboot are available on your computer and detect your phone. "
+            "Nothing is modified on your phone in this step."
+        ),
+        "s1_tools_unknown": "Tools: not checked yet",
+        "s1_phone_unknown": "Phone: not checked yet",
+        "s1_tools_status": "Tools: adb {adb}, fastboot {fb}",
+        "s1_tools_ok": "OK",
+        "s1_tools_missing": "MISSING",
+        "s1_phone_none": "Phone: not detected. Check cable, USB port, or driver.",
+        "s1_phone_sp8": "Phone: SHIFTphone 8 detected — {summary}",
+        "s1_phone_other": "Phone: OTHER DEVICE '{product}' — {summary}",
+        "s1_tools_card": "Android Platform-Tools (adb & fastboot)",
+        "s1_tools_desc": (
+            "Click below to automatically download Google's official SDK Platform-Tools into "
+            "~/.vaultos/platform-tools (no system PATH edits required), or download manually."
+        ),
+        "s1_btn_auto_tools": "Auto-Install Platform-Tools (1-Click)",
+        "s1_btn_manual_tools": "Open Google Download Page",
+        "s1_driver_title": "Windows Fastboot Driver (only if phone is not detected in Fastboot):",
+        "s1_driver_desc": (
+            "If Device Manager shows a yellow '!' next to SHIFTphone 8 (Code 28): right-click -> "
+            "Update driver -> Browse my computer -> Let me pick -> 'Android Device' -> 'Android Bootloader Interface'. "
+            "Drivers are bound per USB port — always keep using the same port and a real data cable."
+        ),
+        "s1_prep_card": "Prepare Your Phone",
+        "s1_tool_list_1": "Detects serial, model ('otter'), bootloader state, and active A/B slot.",
+        "s1_tool_list_2": "Shows an explicit warning modal if the device is not a SHIFTphone 8.",
+        "s1_btn_check": "Check Device & Tools",
+        # Step 2
+        "s2_title": "Step 2 of 5: Unlock Bootloader",
+        "s2_intro": (
+            "The bootloader normally only starts factory-signed software. To install VaultOs, "
+            "it must be unlocked first."
+        ),
+        "s2_risk_title": "WHY & RISKS",
+        "s2_risk_desc": (
+            "• Unlocking permanently erases ALL user data on the phone.\n"
+            "• While unlocked, the phone shows an orange warning on boot.\n"
+            "• 'OEM unlocking' must be ON in Developer Options (this tool verifies get_unlock_ability == 1)."
+        ),
+        "s2_chk_1": "I backed up all important data from the phone.",
+        "s2_chk_2": "'OEM unlocking' is turned ON in Developer Options.",
+        "s2_chk_3": "Phone is charged (>= 50%) and connected via a data USB cable.",
+        "s2_chk_4": "After clicking Unlock: select 'Unlock the bootloader' on the phone (Volume + Power).",
+        "s2_tool_1": "Reboots the phone into Fastboot automatically if currently in Android/Recovery.",
+        "s2_tool_2": "Checks get_unlock_ability == 1 and runs 'fastboot flashing unlock'.",
+        "s2_btn_unlock": "Unlock Bootloader",
+        "s2_btn_recheck": "Check Unlock Status",
+        "s2_warn_checks": "Please check the first three items first.",
+        "s2_confirm_title": "Unlock Bootloader",
+        "s2_confirm_body": "ALL data on the phone will be erased.\nUnlock the bootloader now?",
+        "s2_done_title": "Confirm on Phone",
+        "s2_done_body": (
+            "Use Volume keys on your phone to select 'Unlock the bootloader' and press Power.\n\n"
+            "If the phone boots into Android after wiping, reboot back to Bootloader (Power + Volume Up) "
+            "and click 'Check Unlock Status'."
+        ),
+        # Step 3
+        "s3_title": "Step 3 of 5: Install & Test VaultOs",
+        "s3_intro": (
+            "VaultOs is sent via ADB sideload to Recovery and written to the inactive A/B slot. "
+            "While unlocked, your other slot remains available as a fallback."
+        ),
+        "s3_mode_card": "Installation Mode",
+        "s3_mode_prod": "Production — Air-Gap, Lock-Ready (Recommended)",
+        "s3_mode_debug": "Developer — USB-Debug Enabled (Unlocked Bootloader Only)",
+        "s3_mode_note": (
+            "Production disables USB data in the kernel (charging still works). During install, the tool "
+            "temporarily flashes USB-debug boot images on the current slot so Recovery can accept ADB sideload; "
+            "the OTA writes the matched air-gapped production images to the target slot."
+        ),
+        "s3_screen_title": "What You Will See on Your Phone Screen",
+        "s3_screen_desc": (
+            "• Orange boot screen while unlocked — expected.\n"
+            "• Recovery warning 'This package will downgrade your system' — expected when switching from ShiftOS "
+            "because build timestamps differ. Anti-rollback is checked safely; tap 'Yes / Install anyway'.\n"
+            "• Sideload progress pausing near ~47% — normal while the phone verifies and writes partitions."
+        ),
+        "s3_a_title": "3a  Prepare Recovery (USB Sideload)",
+        "s3_a_tool_1": "Confirms bootloader is unlocked and flashes USB-debug boot/vendor_boot + dtbo + AVB key to current slot.",
+        "s3_a_tool_2": "Reboots the phone into Recovery.",
+        "s3_a_btn": "Prepare Recovery",
+        "s3_b_title": "3b  Sideload VaultOs OTA",
+        "s3_b_tool_1": "Waits for Recovery sideload mode and streams vaultos_otter-ota.zip (~5–8 min).",
+        "s3_b_btn": "Start Sideload",
+        "s3_c_title": "3c  First Boot & Verification Checklist",
+        "s3_ram_title": "Optional: Non-Destructive RAM-Boot Test",
+        "s3_ram_desc": (
+            "Loads boot.img into RAM only (nothing written to flash; reboot restores previous state). "
+            "Only tests the kernel, not the full Android OS."
+        ),
+        "s3_ram_btn": "Run RAM-Boot Test",
+        "s3_d_title": "3d  Sync Both A/B Slots (Recommended Before Locking)",
+        "s3_d_desc": (
+            "After 3a–3c, the new VaultOs is on one slot while the other still holds temporary USB-debug boot images. "
+            "Before locking (Production mode only):\n"
+            "1. Reboot to Bootloader, repeat 3a & 3b once more to install VaultOs onto the second slot.\n"
+            "2. Back in Bootloader, click 'Restore Production Boot' below so BOTH slots carry identical AVB-signed production images."
+        ),
+        "s3_restore_btn": "Restore Production Boot",
+        "s3_debug_boot_btn": "Flash Developer USB-Debug Boot (Unlocked Only)",
+        "s3_rec_msg": "Phone is rebooting into Recovery. Select 'Apply update' -> 'Apply from ADB', then click 'Start Sideload'.",
+        "s3_sideload_msg": "Transfer complete. Select 'Reboot system now' (or 'Advanced' -> 'Reboot to bootloader' for 2-slot sync).",
+        "s3_ram_msg": "Kernel booted from RAM. Confirm VaultOs reaches the home screen.",
+        "s3_restore_warn_title": "Slot Sync Incomplete?",
+        "s3_restore_warn_body": (
+            "VaultOs was sideloaded fewer than 2 times in this session. Restoring production boot on a slot "
+            "that doesn't match its vbmeta can cause dm-verity errors when locked. Continue anyway?"
+        ),
+        "s3_restore_done": "Production boot & vendor_boot restored on the target slot.",
+        "s3_debug_done": "Developer USB-debug boot flashed (keep bootloader UNLOCKED).",
+        # Step 4
+        "s4_title": "Step 4 of 5: Lock Bootloader (Production Only, Optional)",
+        "s4_intro": (
+            "A locked bootloader only boots software signed with your VaultOs AVB key — protecting against "
+            "physical tampering. This step is optional; you may keep the bootloader unlocked."
+        ),
+        "s4_debug_blocked": (
+            "LOCKING DISABLED: Developer (USB-Debug) mode is selected in Step 3. Locking a USB-debug kernel "
+            "fails AVB verification ('Red State'). Switch to Production mode and sync both slots first."
+        ),
+        "s4_risk_title": "RISK & PROTECTION",
+        "s4_risk_desc": (
+            "Retail SHIFTphone 8 enforces Secure Boot with no public EDL Firehose loader. This tool ONLY unlocks "
+            "the Lock button when ALL 7 safety gates pass (including get_unlock_ability == 1, OTA payload parity, "
+            "and anti-rollback checks) and runs 'fastboot -w' first to avoid 'init_user0_failed'."
+        ),
+        "s4_chk_1": "VaultOs booted cleanly while unlocked and CustomOtterControl reports 0 blockers.",
+        "s4_chk_2": "Both A/B slots are synced with identical Production v2.0 images (Step 3d).",
+        "s4_chk_3": "'OEM unlocking' is still turned ON in Developer Options.",
+        "s4_chk_4": "After clicking Lock: choose 'Lock the bootloader' on the phone (Volume + Power).",
+        "s4_btn_audit": "Run 7-Point Safety Audit",
+        "s4_btn_lock": "Lock Bootloader Now",
+        "s4_col_check": "Check",
+        "s4_col_result": "Result",
+        "s4_col_detail": "Details",
+        "s4_after_title": "After Locking (Read Carefully)",
+        "s4_after_desc": (
+            "• A YELLOW warning screen showing the start of your key fingerprint (54085da3...) appears on every boot — "
+            "this is normal and cannot be hidden on custom AVB keys.\n"
+            "• If Recovery shows 'Can't load Android system ... init_user0_failed', select 'Factory data reset' and reboot.\n"
+            "• Only AFTER the locked Yellow boot reaches the home screen cleanly may you optionally turn 'OEM unlocking' "
+            "OFF in Developer Options (doing so disables fastboot re-unlock recovery)."
+        ),
+        "s4_audit_fail_title": "Do Not Lock!",
+        "s4_audit_fail_body": "One or more safety gates failed. Bootloader locking stays blocked.",
+        "s4_need_audit": "Run 'Run 7-Point Safety Audit' first — every gate must show OK.",
+        "s4_lock_prompt_title": "Lock Bootloader",
+        "s4_lock_prompt_body": "ALL data will be erased and the bootloader will be locked.\nType LOCK to confirm:",
+        "s4_lock_done_title": "Confirm on Phone",
+        "s4_lock_done_body": (
+            "Select 'Lock the bootloader' on your phone (Volume + Power).\n\n"
+            "Expected Yellow key fingerprint (SHA-256):\n{fp}\n\n"
+            "If Recovery displays 'init_user0_failed', select 'Factory data reset' and reboot."
+        ),
+        # Step 5
+        "s5_title": "Congratulations — VaultOs Is Ready!",
+        "s5_intro": "Once your SHIFTphone 8 reaches the home screen cleanly, installation is complete.",
+        "s5_apps_title": "Pre-Installed Apps",
+        "s5_next_title": "Recommended Next Steps",
+        "s5_open_wiki": "Open Wiki & Glossary",
+        "s5_open_sd": "Prepare SD Card",
+        # ShiftOS section
+        "sh_title": "Factory Reset & Revert to Official ShiftOS-L",
+        "sh_warn_untested": (
+            "IMPORTANT: The ShiftOS-L revert wizard is safety-gated (erases avb_custom_key and checks anti-rollback), "
+            "but run a live round-trip test on hardware before demonstrating it publicly."
+        ),
+        "sh_intro": (
+            "Lets you wipe user data (unlocked) or flash an official ShiftOS-L / ShiftOS-G OTA from "
+            "downloads.shiftphones.com/otter. Always erase VaultOs's custom AVB key before re-locking on Stock ShiftOS."
+        ),
+        "sh_screen_title": "Expected Recovery Warning When Reverting",
+        "sh_screen_desc": (
+            "When sideloading official ShiftOS-L inside VaultOs/Lineage Recovery, you will likely see "
+            "'Signature verification failed'. This is expected because Recovery checks for the VaultOs OTA key — "
+            "tap 'Yes / Install anyway' (only when downloaded directly from downloads.shiftphones.com)."
+        ),
+        "sh_btn_fetch": "1. Load ShiftOS Builds",
+        "sh_btn_dl": "2. Download Selected",
+        "sh_btn_wipe": "Factory Reset Only (fastboot -w)",
+        "sh_btn_erase_key": "Erase VaultOs AVB Key",
+        "sh_btn_prep": "3. Prep Recovery",
+        "sh_btn_sideload": "4. Sideload ShiftOS",
+        "sh_btn_relock": "5. Re-Lock Stock Bootloader",
+        "sh_erase_confirm": "Erase the enrolled VaultOs avb_custom_key (required before re-locking on Stock ShiftOS)?",
+        "sh_erase_done": "VaultOs avb_custom_key erased. You can now install and (optionally) re-lock on ShiftOS-L.",
+        "sh_wipe_confirm": "ALL user data on the phone will be erased. Continue?",
+        "sh_wipe_done": "User data and metadata erased.",
+        "sh_relock_confirm": (
+            "This checks anti-rollback parity against the selected ShiftOS ZIP, erases avb_custom_key, "
+            "wipes userdata/metadata (fastboot -w), and runs 'fastboot flashing lock'.\nType LOCK to confirm:"
+        ),
+        "sh_relock_done": (
+            "Confirm 'Lock the bootloader' on your phone (Volume + Power). Keep 'OEM unlocking' ON "
+            "until Stock ShiftOS reaches the home screen cleanly!"
+        ),
+        # SD Card section
+        "sd_title": "Prepare SD Card for CustomOtterControl",
+        "sd_intro": (
+            "Creates 'vaultos_bundle.zip' (manifest.json v2 + SHA-256 digests) plus README instructions so "
+            "CustomOtterControl can import apps, mandatory updates, and offline files without internet access."
+        ),
+        "sd_target": "Target (SD card / folder):",
+        "sd_scan": "Scan Drives",
+        "sd_bundle_name": "Bundle name:",
+        "sd_copy_key": "Also copy avb_custom_key.bin and SHA256SUMS",
+        "sd_apps_card": "Apps (APK)",
+        "sd_add_apk": "Add APK...",
+        "sd_remove": "Remove",
+        "sd_files_card": "Files (Device Target Path)",
+        "sd_add_file": "Add File...",
+        "sd_add_dir": "Add Folder...",
+        "sd_build": "Build Bundle",
+        "sd_done": "Bundle created:\n{path}\n\nSafely eject the SD card and import it inside CustomOtterControl.",
+        "sd_pkg_prompt": "Android package ID (e.g. de.hartz.software.customottercontrol):",
+        "sd_mandatory_prompt": "Mark this APK as a mandatory update?",
+        "sd_target_prompt": "Absolute path on phone (e.g. /storage/emulated/0/Documents/VaultOs/file.pdf):",
+        "sd_invalid_target": "Target path must start with '/'.",
+        "sd_missing_target": "Please select an SD card or output folder.",
+        "sd_empty": "Please add at least one APK or file.",
+        # Wiki
+        "wiki_tab_overview": "Overview",
+        "wiki_tab_glossary": "Glossary",
+        "wiki_tab_post": "After Install",
+        "wiki_what_title": "What is VaultOs?",
+        "wiki_what_desc": (
+            "VaultOs is a privacy-first, hardware-air-gapped Android OS for the SHIFTphone 8 (LineageOS base). "
+            "USB data, Wi-Fi, and cellular modem are disabled at the kernel DTB level, root is managed by "
+            "KernelSU-Next, and AVB 2.0 verifies the OS using your custom key. Bluetooth and NFC remain active."
+        ),
+        "wiki_steps_title": "The 5 Main Steps",
+        "wiki_steps_list": (
+            "1. Setup & Drivers: install/check adb & fastboot, USB driver, and phone settings.\n"
+            "2. Unlock Bootloader: opens bootloader for installation (erases all data).\n"
+            "3. Install & Test: sideload VaultOs into Recovery, verify boot, sync both A/B slots.\n"
+            "4. Lock Bootloader (optional): verify 7 safety gates, wipe /metadata, enable Yellow Verified Boot.\n"
+            "5. Done: set up apps, KernelSU root permissions, offline backups, and SD-card updates."
+        ),
+        "wiki_faq_title": "Risks & FAQ",
+        "wiki_search": "Search:",
+    },
+    "de": {
+        "app_title": "VaultOs Installer — SHIFTphone 8",
+        "all_logs": "Alle Logs",
+        "check_device": "Gerät prüfen",
+        "ready": "Bereit",
+        "no_device_checked": "Kein Gerät geprüft",
+        "no_device_found": "Kein Gerät erkannt",
+        "unlocked_word": "entsperrt",
+        "locked_word": "gesperrt",
+        "lang_label": "Sprache:",
+        "sec_download": "1  VaultOs herunterladen",
+        "sec_install": "2  VaultOs installieren",
+        "sec_shiftos": "3  Werksreset & ShiftOS-L",
+        "sec_sd": "4  SD-Karte vorbereiten",
+        "sec_wiki": "Wiki & Glossar",
+        "wiz_1": "1  Vorbereitung",
+        "wiz_2": "2  Entsperren",
+        "wiz_3": "3  Installieren",
+        "wiz_4": "4  Sperren",
+        "wiz_5": "5  Fertig",
+        "btn_logs_step": "Logs für diesen Schritt",
+        "btn_refresh": "Aktualisieren",
+        "btn_copy": "In Zwischenablage kopieren",
+        "btn_export": "Als .txt speichern (Fehlerbericht)",
+        "btn_browse": "Wählen...",
+        "btn_next_2": "Weiter zu Schritt 2",
+        "btn_next_3": "Weiter zu Schritt 3",
+        "btn_next_4": "Weiter zu Schritt 4",
+        "btn_next_5": "Weiter zu Schritt 5",
+        "no_logs_yet": "(Für diesen Schritt gibt es noch keine Einträge.)",
+        "logs_title": "Logs — {title}",
+        "all_steps": "Alle Schritte",
+        "you_do": "DU MACHST (bitte abhaken):",
+        "tool_does": "DAS TOOL MACHT:",
+        "please_wait_title": "Bitte warten",
+        "please_wait_msg": "Es läuft bereits eine Aufgabe.",
+        "task_done": "{title}: fertig",
+        "task_failed": "{title}: FEHLER",
+        "err_title": "Fehler",
+        "err_show_logs": "{err}\n\nLogs für diesen Schritt jetzt anzeigen?",
+        "not_sp8_title": "ACHTUNG: Kein SHIFTphone 8!",
+        "not_sp8_body": (
+            "Das angeschlossene Gerät meldet '{product}', erwartet wird 'otter' (SHIFTphone 8).\n\n"
+            "VaultOs-Images sind NUR für das SHIFTphone 8 gebaut. Auf anderen Geräten droht ein Hard-Brick.\n\n"
+            "Trotzdem auf eigene Gefahr fortfahren?"
+        ),
+        "dl_title": "VaultOs-Release herunterladen",
+        "dl_intro": (
+            "Lädt die neueste VaultOs-Version von GitHub (Hatzen/VaultOs) inklusive aller Images, "
+            "eigenem AVB-Schlüssel, Release-Flags und SHA-256-Prüfsummen."
+        ),
+        "dl_dest": "Zielordner:",
+        "dl_tag": "Release-Tag (leer = neueste):",
+        "dl_btn": "Herunterladen & prüfen",
+        "dl_done_title": "Download fertig",
+        "dl_done_locked_ok": "Release {tag} heruntergeladen und geprüft.\nDieses Release unterstützt einen GESCHLOSSENEN Bootloader.",
+        "dl_done_locked_no": "Release {tag} heruntergeladen und geprüft.\nNUR FÜR ENTSPERRTEN BOOTLOADER: {reason}",
+        "s1_title": "Schritt 1 von 5: Vorbereitung & Treiber",
+        "s1_intro": (
+            "Wir prüfen, ob adb und fastboot vorhanden sind und dein Handy erkannt wird. "
+            "In diesem Schritt wird nichts am Gerät verändert."
+        ),
+        "s1_tools_unknown": "Werkzeuge: noch nicht geprüft",
+        "s1_phone_unknown": "Handy: noch nicht geprüft",
+        "s1_tools_status": "Werkzeuge: adb {adb}, fastboot {fb}",
+        "s1_tools_ok": "OK",
+        "s1_tools_missing": "FEHLT",
+        "s1_phone_none": "Handy: nicht erkannt. Kabel, USB-Port oder Treiber prüfen.",
+        "s1_phone_sp8": "Handy: SHIFTphone 8 erkannt — {summary}",
+        "s1_phone_other": "Handy: ANDERES GERÄT '{product}' — {summary}",
+        "s1_tools_card": "Android Platform-Tools (adb & fastboot)",
+        "s1_tools_desc": (
+            "Lädt per 1-Klick Googles offizielle SDK Platform-Tools nach ~/.vaultos/platform-tools "
+            "(ohne PATH-Änderung), oder öffnet die Download-Seite für manuellen Download."
+        ),
+        "s1_btn_auto_tools": "Platform-Tools automatisch installieren (1-Klick)",
+        "s1_btn_manual_tools": "Google Download-Seite öffnen",
+        "s1_driver_title": "Windows-Treiber (nur wenn das Handy im Fastboot fehlt):",
+        "s1_driver_desc": (
+            "Zeigt der Geräte-Manager ein gelbes '!' bei SHIFTphone 8 (Code 28): Rechtsklick -> "
+            "Treiber aktualisieren -> Auf dem Computer suchen -> Aus Liste wählen -> 'Android Device' -> "
+            "'Android Bootloader Interface'. Treiber hängen am USB-Port — nutze danach denselben Port und ein Datenkabel."
+        ),
+        "s1_prep_card": "Handy vorbereiten",
+        "s1_tool_list_1": "Erkennt Seriennummer, Modell ('otter'), Bootloader-Status und aktiven A/B-Slot.",
+        "s1_tool_list_2": "Warnt ausdrücklich, falls kein SHIFTphone 8 angeschlossen ist.",
+        "s1_btn_check": "Gerät & Werkzeuge prüfen",
+        "s2_title": "Schritt 2 von 5: Bootloader entsperren",
+        "s2_intro": (
+            "Der Bootloader startet normalerweise nur Hersteller-Software. Zum Installieren von VaultOs "
+            "muss er einmal entsperrt werden."
+        ),
+        "s2_risk_title": "WARUM & RISIKEN",
+        "s2_risk_desc": (
+            "• Alle Nutzerdaten auf dem Handy werden unwiderruflich gelöscht.\n"
+            "• Solange der Bootloader offen ist, erscheint beim Start eine orange Warnung.\n"
+            "• 'OEM-Entsperrung' muss in den Entwickleroptionen AN sein (das Tool prüft get_unlock_ability == 1)."
+        ),
+        "s2_chk_1": "Ich habe alle wichtigen Daten gesichert.",
+        "s2_chk_2": "'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
+        "s2_chk_3": "Handy hat mindestens 50 % Akku und ist per Datenkabel verbunden.",
+        "s2_chk_4": "Nach dem Klick: Am Handy 'Unlock the bootloader' mit Lautstärke + Power bestätigen.",
+        "s2_tool_1": "Startet das Handy bei Bedarf automatisch per ADB in den Bootloader.",
+        "s2_tool_2": "Prüft get_unlock_ability == 1 und führt 'fastboot flashing unlock' aus.",
+        "s2_btn_unlock": "Entsperren starten",
+        "s2_btn_recheck": "Status prüfen",
+        "s2_warn_checks": "Bitte hake zuerst die ersten drei Punkte ab.",
+        "s2_confirm_title": "Bootloader entsperren",
+        "s2_confirm_body": "ALLE Daten auf dem Handy werden gelöscht.\nBootloader jetzt entsperren?",
+        "s2_done_title": "Jetzt am Handy bestätigen",
+        "s2_done_body": (
+            "Wähle am Handy mit den Lautstärketasten 'Unlock the bootloader' und drücke Power.\n\n"
+            "Falls das Handy danach Android startet, boote erneut in den Bootloader (Power + Lauter) "
+            "und klicke 'Status prüfen'."
+        ),
+        "s3_title": "Schritt 3 von 5: VaultOs installieren & testen",
+        "s3_intro": (
+            "VaultOs wird per ADB-Sideload in die Recovery übertragen und im inaktiven A/B-Slot installiert. "
+            "Dein bisheriges System bleibt im anderen Slot als Rückfall erhalten, solange der Bootloader offen ist."
+        ),
+        "s3_mode_card": "Installationsmodus",
+        "s3_mode_prod": "Produktion — Air-Gap, Lock-Ready (Empfohlen)",
+        "s3_mode_debug": "Entwickler — USB-Debug aktiv (nur mit offenem Bootloader)",
+        "s3_mode_note": (
+            "Produktion deaktiviert USB-Daten im Kernel (Laden funktioniert weiter). Während der Installation "
+            "flasht das Tool kurz USB-Debug-Boot-Images auf den aktuellen Slot für ADB-Sideload; das OTA "
+            "schreibt die abgestimmten Produktions-Images in den Zielslot."
+        ),
+        "s3_screen_title": "Was du auf dem Handy-Display siehst",
+        "s3_screen_desc": (
+            "• Oranger Startbildschirm bei offenem Bootloader — normal.\n"
+            "• Recovery-Warnung 'This package will downgrade your system' — normal beim Wechsel von ShiftOS "
+            "(Build-Zeitstempel). Anti-Rollback wird geprüft; 'Yes / Install anyway' tippen.\n"
+            "• Sideload-Balken pausiert bei ~47 % — normal während die Partitionen geschrieben werden."
+        ),
+        "s3_a_title": "3a  Recovery vorbereiten (USB-Sideload)",
+        "s3_a_tool_1": "Prüft entsperrten Bootloader und flasht USB-Debug boot/vendor_boot + dtbo + AVB-Key in den aktuellen Slot.",
+        "s3_a_tool_2": "Startet das Handy in die Recovery neu.",
+        "s3_a_btn": "Recovery vorbereiten",
+        "s3_b_title": "3b  VaultOs OTA per Sideload übertragen",
+        "s3_b_tool_1": "Wartet auf den Sideload-Modus und überträgt vaultos_otter-ota.zip (~5–8 Min.).",
+        "s3_b_btn": "Sideload starten",
+        "s3_c_title": "3c  Erster Start & Checkliste",
+        "s3_ram_title": "Optional: Nicht-destruktiver RAM-Boot-Test",
+        "s3_ram_desc": (
+            "Lädt boot.img nur in den RAM (nichts wird dauerhaft geschrieben; Neustart stellt den alten Stand her). "
+            "Testet nur den Kernel, nicht das komplette Android-System."
+        ),
+        "s3_ram_btn": "RAM-Boot-Test starten",
+        "s3_d_title": "3d  Beide A/B-Slots angleichen (empfohlen vor dem Sperren)",
+        "s3_d_desc": (
+            "Nach 3a–3c liegt VaultOs nur in einem Slot, der andere trägt noch die temporären USB-Debug-Images. "
+            "Vor dem Sperren (nur Produktionsmodus):\n"
+            "1. In den Bootloader starten, 3a & 3b noch einmal für den zweiten Slot ausführen.\n"
+            "2. Im Bootloader 'Produktions-Boot wiederherstellen' klicken, damit BEIDE Slots identisches Produktion-VaultOs tragen."
+        ),
+        "s3_restore_btn": "Produktions-Boot wiederherstellen",
+        "s3_debug_boot_btn": "Entwickler USB-Debug-Boot flashen (nur offen)",
+        "s3_rec_msg": "Das Handy startet in die Recovery. Wähle 'Apply update' -> 'Apply from ADB' und klicke dann 'Sideload starten'.",
+        "s3_sideload_msg": "Übertragung fertig. Wähle 'Reboot system now' (oder 'Advanced' -> 'Reboot to bootloader' für Slot-Sync).",
+        "s3_ram_msg": "Kernel wurde aus dem RAM gestartet. Prüfe am Handy, ob VaultOs bis zum Homescreen hochfährt.",
+        "s3_restore_warn_title": "Slot-Sync unvollständig?",
+        "s3_restore_warn_body": (
+            "VaultOs wurde in dieser Sitzung weniger als zweimal per Sideload installiert. "
+            "Stimmt ein Boot-Image nicht mit seinem vbmeta überein, droht beim Sperren ein dm-verity-Fehler. Trotzdem fortfahren?"
+        ),
+        "s3_restore_done": "Produktions-Boot und vendor_boot im Zielslot wiederhergestellt.",
+        "s3_debug_done": "Entwickler USB-Debug-Boot geflasht (Bootloader OFFEN lassen!).",
+        "s4_title": "Schritt 4 von 5: Bootloader sperren (nur Produktion, optional)",
+        "s4_intro": (
+            "Ein gesperrter Bootloader startet nur Software mit deinem VaultOs-AVB-Schlüssel. "
+            "Dieser Schritt ist optional — du kannst den Bootloader auch entsperrt lassen."
+        ),
+        "s4_debug_blocked": (
+            "SPERREN DEAKTIVIERT: In Schritt 3 ist der Entwickler-Modus (USB-Debug) gewählt. "
+            "Wechsle auf Produktionsmodus und gleiche beide Slots an."
+        ),
+        "s4_risk_title": "RISIKO & SCHUTZ",
+        "s4_risk_desc": (
+            "Das SHIFTphone 8 nutzt Secure Boot ohne öffentlichen EDL-Loader. Das Tool sperrt NUR, wenn "
+            "ALLE 7 Sicherheitsprüfungen bestehen (u.a. get_unlock_ability == 1, OTA-Parität, Anti-Rollback) "
+            "und führt vorher 'fastboot -w' gegen 'init_user0_failed' aus."
+        ),
+        "s4_chk_1": "VaultOs lief entsperrt sauber hoch und CustomOtterControl zeigt 0 Blocker.",
+        "s4_chk_2": "Beide A/B-Slots sind auf Produktion v2.0 angeglichen (Schritt 3d).",
+        "s4_chk_3": "'OEM-Entsperrung' ist in Android weiterhin AN.",
+        "s4_chk_4": "Nach dem Klick: Am Handy 'Lock the bootloader' mit Lautstärke + Power bestätigen.",
+        "s4_btn_audit": "7-Punkte-Sicherheitsprüfung",
+        "s4_btn_lock": "Bootloader jetzt sperren",
+        "s4_col_check": "Prüfung",
+        "s4_col_result": "Ergebnis",
+        "s4_col_detail": "Details",
+        "s4_after_title": "Nach dem Sperren (bitte genau lesen)",
+        "s4_after_desc": (
+            "• Ein GELBER Bildschirm mit deinem Schlüssel-Fingerabdruck (54085da3...) erscheint bei jedem Start — "
+            "normal und nicht abschaltbar.\n"
+            "• Zeigt die Recovery 'init_user0_failed': 'Factory data reset' wählen und neu starten.\n"
+            "• Erst NACHDEM der gelbe Start bis zum Homescreen lief, darfst du optional 'OEM-Entsperrung' "
+            "ausschalten (danach gibt es keinen Fastboot-Notausgang mehr)."
+        ),
+        "s4_audit_fail_title": "Nicht sperren!",
+        "s4_audit_fail_body": "Mindestens eine Sicherheitsprüfung ist fehlgeschlagen. Sperren bleibt blockiert.",
+        "s4_need_audit": "Bitte zuerst '7-Punkte-Sicherheitsprüfung' ausführen — alle Punkte müssen OK sein.",
+        "s4_lock_prompt_title": "Bootloader sperren",
+        "s4_lock_prompt_body": "ALLE Daten werden gelöscht und der Bootloader wird gesperrt.\nTippe LOCK zur Bestätigung:",
+        "s4_lock_done_title": "Am Handy bestätigen",
+        "s4_lock_done_body": (
+            "Bestätige am Handy 'Lock the bootloader' (Lautstärke + Power).\n\n"
+            "Erwarteter gelber Fingerabdruck (SHA-256):\n{fp}\n\n"
+            "Falls die Recovery 'init_user0_failed' meldet: 'Factory data reset' wählen."
+        ),
+        "s5_title": "Glückwunsch — VaultOs ist bereit!",
+        "s5_intro": "Sobald dein SHIFTphone 8 sauber im Homescreen startet, ist die Installation fertig.",
+        "s5_apps_title": "Vorinstallierte Apps",
+        "s5_next_title": "Empfohlene nächste Schritte",
+        "s5_open_wiki": "Wiki & Glossar öffnen",
+        "s5_open_sd": "SD-Karte vorbereiten",
+        "sh_title": "Werksreset & Zurück zu offiziellem ShiftOS-L",
+        "sh_warn_untested": (
+            "WICHTIG: Der ShiftOS-L-Rückweg enthält Sicherheitsprüfungen (löscht avb_custom_key und prüft Anti-Rollback), "
+            "sollte aber vor einem öffentlichen Video einmal komplett auf echter Hardware getestet werden."
+        ),
+        "sh_intro": (
+            "Löscht Nutzerdaten (entsperrt) oder spielt ein offizielles ShiftOS-L / ShiftOS-G OTA von "
+            "downloads.shiftphones.com/otter ein. Lösche vor einem Stock-Re-Lock unbedingt den VaultOs-AVB-Key."
+        ),
+        "sh_screen_title": "Erwartete Recovery-Warnung beim Zurückwechseln",
+        "sh_screen_desc": (
+            "Beim Sideload von ShiftOS-L in der VaultOs-/Lineage-Recovery erscheint voraussichtlich "
+            "'Signature verification failed'. Das ist normal, weil die Recovery den VaultOs-Key erwartet — "
+            "bei Downloads direkt von downloads.shiftphones.com mit 'Yes / Install anyway' bestätigen."
+        ),
+        "sh_btn_fetch": "1. ShiftOS-Versionen laden",
+        "sh_btn_dl": "2. Ausgewählte laden",
+        "sh_btn_wipe": "Nur Werksreset (fastboot -w)",
+        "sh_btn_erase_key": "VaultOs AVB-Key löschen",
+        "sh_btn_prep": "3. Recovery vorbereiten",
+        "sh_btn_sideload": "4. ShiftOS per Sideload",
+        "sh_btn_relock": "5. Stock-Bootloader sperren",
+        "sh_erase_confirm": "Hinterlegten VaultOs avb_custom_key löschen (nötig vor Re-Lock mit Stock ShiftOS)?",
+        "sh_erase_done": "VaultOs avb_custom_key gelöscht. ShiftOS-L kann nun installiert und optional wieder gesperrt werden.",
+        "sh_wipe_confirm": "ALLE Daten auf dem Handy werden gelöscht. Fortfahren?",
+        "sh_wipe_done": "Nutzerdaten und Metadaten gelöscht.",
+        "sh_relock_confirm": (
+            "Prüft Anti-Rollback gegen die gewählte ShiftOS-ZIP, löscht avb_custom_key, "
+            "führt 'fastboot -w' aus und sperrt mit 'fastboot flashing lock'.\nTippe LOCK zur Bestätigung:"
+        ),
+        "sh_relock_done": (
+            "Am Handy 'Lock the bootloader' bestätigen (Lautstärke + Power). 'OEM-Entsperrung' AN lassen, "
+            "bis Stock ShiftOS sauber gestartet ist!"
+        ),
+        "sd_title": "SD-Karte für CustomOtterControl vorbereiten",
+        "sd_intro": (
+            "Erstellt 'vaultos_bundle.zip' (manifest.json v2 + SHA-256) samt Anleitung, damit CustomOtterControl "
+            "Apps, Pflicht-Updates und Offline-Dateien ohne Internet importieren kann."
+        ),
+        "sd_target": "Ziel (SD-Karte / Ordner):",
+        "sd_scan": "Laufwerke suchen",
+        "sd_bundle_name": "Bundle-Name:",
+        "sd_copy_key": "avb_custom_key.bin und SHA256SUMS mitkopieren",
+        "sd_apps_card": "Apps (APK)",
+        "sd_add_apk": "APK hinzufügen...",
+        "sd_remove": "Entfernen",
+        "sd_files_card": "Dateien (Zielpfad auf dem Handy)",
+        "sd_add_file": "Datei hinzufügen...",
+        "sd_add_dir": "Ordner hinzufügen...",
+        "sd_build": "Bundle erstellen",
+        "sd_done": "Bundle erstellt:\n{path}\n\nSD-Karte sicher auswerfen und in CustomOtterControl importieren.",
+        "sd_pkg_prompt": "Android-Paketname (z.B. de.hartz.software.customottercontrol):",
+        "sd_mandatory_prompt": "Diese App als Pflicht-Update (mandatory) markieren?",
+        "sd_target_prompt": "Absoluter Zielpfad auf dem Handy (z.B. /storage/emulated/0/Documents/VaultOs/datei.pdf):",
+        "sd_invalid_target": "Zielpfad muss mit '/' beginnen.",
+        "sd_missing_target": "Bitte SD-Karte oder Zielordner wählen.",
+        "sd_empty": "Bitte mindestens eine App oder Datei hinzufügen.",
+        "wiki_tab_overview": "Überblick",
+        "wiki_tab_glossary": "Glossar",
+        "wiki_tab_post": "Nach der Installation",
+        "wiki_what_title": "Was ist VaultOs?",
+        "wiki_what_desc": (
+            "VaultOs ist ein datensparsames, hardwareseitig isoliertes Android-System für das SHIFTphone 8 (LineageOS-Basis). "
+            "USB-Daten, WLAN und Mobilfunkmodem sind im Kernel-DTB abgeschaltet, Root läuft über KernelSU-Next, "
+            "und AVB 2.0 prüft das System mit deinem eigenen Schlüssel. Bluetooth und NFC bleiben aktiv."
+        ),
+        "wiki_steps_title": "Die 5 Hauptschritte",
+        "wiki_steps_list": (
+            "1. Vorbereitung & Treiber: adb/fastboot installieren oder prüfen, USB-Treiber, Handy-Einstellungen.\n"
+            "2. Bootloader entsperren: öffnet das Gerät für VaultOs (löscht alle Daten).\n"
+            "3. Installieren & Testen: VaultOs per Recovery-Sideload einspielen, Boot prüfen, beide Slots angleichen.\n"
+            "4. Bootloader sperren (optional): 7 Sicherheitsprüfungen, /metadata leeren, Yellow Verified Boot.\n"
+            "5. Fertig: Apps, KernelSU-Root, Offline-Backups und SD-Karten-Updates."
+        ),
+        "wiki_faq_title": "Risiken & Fragen",
+        "wiki_search": "Suche:",
+    },
+}
+
+
+def tr(key: str, lang: str = DEFAULT_LANG, **kwargs) -> str:
+    table = STRINGS.get(lang) or STRINGS[DEFAULT_LANG]
+    template = table.get(key) or STRINGS[DEFAULT_LANG].get(key, key)
+    return template.format(**kwargs) if kwargs else template
+
+
+def step_label(step_id: str, lang: str = DEFAULT_LANG) -> str:
+    table = STEP_LABELS.get(lang) or STEP_LABELS[DEFAULT_LANG]
+    return table.get(step_id, step_id)

@@ -94,3 +94,53 @@ def factory_reset_fastboot(serial: str, log) -> None:
 
 def sideload_shiftos_ota(serial: str, zip_path: Path, log, progress) -> None:
     ops.sideload_zip(serial, zip_path, log, progress)
+
+
+def erase_vaultos_avb_key(serial: str, log) -> None:
+    ops.erase_avb_custom_key(serial, log)
+
+
+def check_shiftos_rollback_safety(serial: str, zip_path: Path, log) -> None:
+    """Verify device rollback indices do not exceed the ShiftOS OTA vbmeta/vbmeta_system."""
+    import tempfile
+
+    if ops.eoi is None:
+        raise ops.OperationError("extract_ota_images.py not found; cannot verify ShiftOS anti-rollback.")
+    if not zip_path.exists():
+        raise ops.OperationError(f"ShiftOS OTA not found: {zip_path}")
+
+    rc, oem = ops.vi.run_cmd(ops.vi.fastboot_cmd(serial, "oem", "device-info"))
+    if rc != 0:
+        raise ops.OperationError("Failed to read 'fastboot oem device-info'.")
+    dev_indices = ops.vi.parse_device_rollback_indices(oem or "")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        extracted = ops.eoi.extract_partitions(zip_path, Path(tmp), ("vbmeta", "vbmeta_system"))
+        for loc, name in ((0, "vbmeta"), (2, "vbmeta_system")):
+            img_path = extracted[name][0]
+            img_rb = ops.vi.read_avb_rollback_index(img_path)
+            dev_rb = dev_indices.get(loc, 0)
+            log(f"Rollback index ({loc}) {name}: device={dev_rb}, shiftos_image={img_rb}")
+            if dev_rb > img_rb:
+                raise ops.OperationError(
+                    f"Anti-rollback block on index ({loc}): device={dev_rb} > ShiftOS={img_rb}. "
+                    "Use a newer ShiftOS-L build (e.g. 7.2.L) before re-locking."
+                )
+    log("ShiftOS anti-rollback check passed.")
+
+
+def relock_stock_bootloader(serial: str, zip_path: Path, log) -> None:
+    """Safely revert to Stock ShiftOS lock: check unlock ability & rollback, erase custom key, wipe, lock."""
+    info = ops.inspect_device(serial)
+    if info.unlocked is not True:
+        raise ops.OperationError("Bootloader is already locked.")
+    if info.unlock_ability != "1":
+        raise ops.OperationError(
+            "get_unlock_ability is 0! Boot into ShiftOS and turn 'OEM unlocking' ON before re-locking."
+        )
+    check_shiftos_rollback_safety(serial, zip_path, log)
+    ops.erase_avb_custom_key(serial, log)
+    if ops.run_logged(ops.vi.fastboot_cmd(serial, "-w"), log) != 0:
+        raise ops.OperationError("'fastboot -w' failed. Bootloader was NOT locked.")
+    if ops.run_logged(ops.vi.fastboot_cmd(serial, "flashing", "lock"), log) != 0:
+        raise ops.OperationError("'fastboot flashing lock' failed.")

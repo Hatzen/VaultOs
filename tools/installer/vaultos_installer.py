@@ -30,8 +30,8 @@ PIPELINE_DIR = Path(__file__).resolve().parent.parent / "pipeline"
 if PIPELINE_DIR.is_dir():
     sys.path.insert(0, str(PIPELINE_DIR))
 
-VERSION = "1.0.3"
-LOCKED_BOOTLOADER_SUPPORTED = False
+VERSION = "2.0.0"
+LOCKED_BOOTLOADER_SUPPORTED = True
 GITHUB_REPO = "Hatzen/VaultOs"
 EXPECTED_PRODUCT = "otter"
 

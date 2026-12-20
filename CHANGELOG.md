@@ -8,10 +8,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
-### Planned (`v2.0` Target)
-- End-to-end **Closed / Locked Bootloader + OEM Unlock Disabled** verification on SHIFTphone 8 (`otter`) using unified `payload.bin`-extracted AVB images, `/frp` (`get_unlock_ability == 1`) pre-flight gate, and `user` release-key hardening (`PRODUCT_DEFAULT_DEV_CERTIFICATE`).
+### Planned
 - Automated in-OS OTA update checker & Ed25519 verification client.
 - European sovereign mirror setup (Hetzner, Germany).
+- Release-key APK platform signing (`PRODUCT_DEFAULT_DEV_CERTIFICATE`) and `user` build type hardening.
+- Hardware round-trip test of the ShiftOS-L revert wizard (`erase avb_custom_key` + re-lock).
+
+---
+
+## [2.0.0] - 2026-12-20
+
+> [!IMPORTANT]
+> **FIRST HARDWARE-VERIFIED LOCKED-BOOTLOADER RELEASE (`locked_bootloader_supported: true`)**
+>
+> * Verified end-to-end on a physical **SHIFTphone 8 (`otter`)** with **both A/B slots synced**, **SELinux Enforcing**, **Hardware Air-Gap active** (`dwc3@a600000`, `qcom,wcn6750`, `qcom,mss@4080000` disabled), and **Yellow Verified Boot** using VaultOs custom AVB key SHA-256 `54085da319aa83be...` (`SHA-1: 494589df304dbee089f10c21b25b07511794f9b5`).
+> * Always lock via **GUI Installer Step 4** or `python tools/installer/vaultos_installer.py --lock` so the 7-Point Pre-Lock Gate (`get_unlock_ability == 1`, OTA payload parity, anti-rollback parity, and `fastboot -w`) is enforced.
+
+### Added & Fixed
+- **Hardened `CustomOtterControl` Included (`144c4b7` / `5faffd0`)**:
+  - Stages the updated `BootloaderLockSafetyChecker.kt` APK (`su -c getenforce`, dual `vbmeta` + `vbmeta_system` checks, and `/dev/block/bootdevice/by-name/frp` `0x01` blocker).
+- **Pre-Lock `fastboot -w` Wipe & Anti-Rollback Gate**:
+  - Added `fastboot -s <serial> -w` before `fastboot flashing lock` to clear stale unlocked (`orange`) `/metadata` encryption keys (`init_user0_failed` prevention).
+  - Added `verify_rollback_indices()` and SHA-256 Yellow Boot key fingerprint display (`54085da3...`) to `vaultos_installer.py`, bumping `VERSION = "2.0.0"` and `LOCKED_BOOTLOADER_SUPPORTED = True`.
+- **Standalone Cross-Platform GUI Installer (`tools/installer/vaultos_gui.py`)**:
+  - English-first UI (`EN` default) with unobtrusive persisted `EN | DE` switcher (`gui/i18n.py`).
+  - 1-click official Google **Platform-Tools** auto-download (`~/.vaultos/platform-tools`).
+  - Guided 5-step install wizard with **Production vs. Developer (USB-Debug)** mode toggle, phone-screen callout boxes, 2-slot sync, RAM-boot test, 7-point audit table, per-step log viewer & `.txt` export.
+  - **Factory Reset & ShiftOS-L Revert** wizard (`erase avb_custom_key`, anti-rollback check against selected ShiftOS ZIP, `"Signature verification failed"` callout, optional Stock re-lock).
+  - **SD-Card Provisioning Bundle Builder** (`vaultos_bundle.zip` `manifest.json` v2 + `SHA256SUMS` + `README_CUSTOMOTTER_IMPORT.txt`) and bilingual searchable Wiki & Glossary (20 terms).
+  - Optional PyInstaller packaging script (`tools/installer/build_standalone.ps1`).
+- **Safety-Net Harness (`AGENTS.md`, `.agents/hooks/fastboot_safetynet.py`)**:
+  - Always-on workspace rules and mechanical `PreToolUse` hook blocking critical partition writes, raw `fastboot flashing lock`, and missing `-s <serial>` flags.
+
+### Cryptographic Checksums (SHA-256)
+| Artifact | Size (Bytes) | SHA-256 |
+|---|---:|---|
+| `boot.img` | 100663296 | `a01e262396b5aaf3abdae26cdadc280e6f4125290e4ea65edf2c13643fb6dbd5` |
+| `vendor_boot.img` | 100663296 | `1c0c335e37ad16e7ddd87c0c3d1adf18f1ecfd43b131257de318f3b08c485e9a` |
+| `dtbo.img` | 25165824 | `f3dbe79d8a07c1c07b5145d24c0ea55b3d5316dbebfb282bad19122e678a9137` |
+| `vbmeta.img` | 8192 | `5145222cffaf047d7e77be1f62e32e8b5c899a4fc674a7ed4c89d8384e25174d` |
+| `vbmeta_system.img` | 4096 | `d8ab0ae1ccf0c98a79f629d4e5a5ef030133f1eab4a84f1acde77734e9083c26` |
+| `avb_custom_key.bin` | 1032 | `54085da319aa83befe4e8df03aaeb2f992b4f6940ac8865d855d3bc6419664ed` |
+| `boot-usb-debug.img` | 100663296 | `5ef84cac87f451a8d4fa2f5242a814a490859bc904e6d892c15744b980d18745` |
+| `vendor_boot-usb-debug.img` | 100663296 | `1e8103825f0b236b7f11b9e95cba0c3335ffac756e8012ff440107100c872789` |
+| `vaultos_otter-ota.zip` | 1867455273 | `feb423c7b02cbb95c6040e0df5bfce3fccc8130245297c084cbb06d6ae5c3dc4` |
+| `release_flags.json` | 421 | `e858d8b174b82f902479366dd75bf41cde275d977f47447cce63d22151fdfb31` |
 
 ---
 

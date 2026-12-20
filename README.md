@@ -21,13 +21,14 @@ Modern smartphones are built on continuous data extraction, opaque telemetry, re
 
 | Device | Codename | Platform | Android Version | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **SHIFTphone 8** | `otter` | Qualcomm Yupik / QCM6490 | **16 (BP4A / LineageOS 23.2)** | **Active (`v1.0.3` — Unlocked Bootloader Only; Closed Bootloader in `v2.0`)** |
+| **SHIFTphone 8** | `otter` | Qualcomm Yupik / QCM6490 | **16 (BP4A / LineageOS 23.2)** | **Active (`v2.0.0` — Locked Bootloader AVB 2.0 Verified)** |
 
-> [!CAUTION]
-> **DISCLAIMER — Bootloader Lock Status (`v1.0.x` = `LOCKED_BOOTLOADER_SUPPORTED=false`)**
+> [!IMPORTANT]
+> **Bootloader Lock Status (`v2.0.0` = `locked_bootloader_supported: true`)**
 >
-> * **`v1.0.3` (and all `v1.0.x` releases) MUST stay on an UNLOCKED bootloader**: Although `v1.0.3` builds with `WITH_AVB=true` (`vbmeta flags=0`) and extracts `vbmeta`/`boot`/`vendor_boot`/`dtbo` directly from `vaultos_otter-ota.zip` (`payload.bin`) via `tools/pipeline/extract_ota_images.py`, closed-bootloader booting + OEM-locked recovery has **not** passed end-to-end hardware verification yet.
-> * **DO NOT run `fastboot flashing lock` on `v1.0.x`**: Locking while `fastboot flashing get_unlock_ability` is `0` or with unverified `dm-verity` / closed-boot state can permanently block re-unlocking. Full verified closed-bootloader support is planned for **VaultOs `v2.0`**.
+> * **`v2.0.0` is hardware-verified with a closed/locked bootloader (`Yellow Verified Boot`, custom AVB key SHA-256 `54085da319aa83be...`)**, SELinux **Enforcing**, dual A/B slot parity, and `fastboot -w` pre-lock wipe.
+> * Always lock **only** via the GUI Installer (Step 4) or `python tools/installer/vaultos_installer.py --lock`, which enforces the full 7-Point Pre-Lock Gate (`get_unlock_ability == 1`, OTA payload parity, anti-rollback parity).
+> * Legacy **`v1.0.x`** releases (`v1.0.0` – `v1.0.3`) carry `locked_bootloader_supported: false` and must **never** be locked.
 
 ---
 
@@ -55,7 +56,7 @@ VaultOs Platform
 
 ### Option A0: Graphical Installer (Recommended for most users)
 
-A standalone GUI (Python + tkinter only, nothing to install) walks you through download, unlock, install, optional lock and post-install steps, shows exactly what *you* have to do on the phone, and keeps a per-step log you can copy or save as a bug report. It also offers a factory reset / ShiftOS-L restore and builds SD-card provisioning bundles for `CustomOtterControl`, plus a built-in wiki and glossary.
+A standalone, **English-first** GUI (with an optional `EN | DE` switcher, Python + tkinter only, nothing to install) walks you through 1-click Platform-Tools download, VaultOs download, unlock, Production/Developer install, optional 7-point gated lock, and post-install steps. Every step shows exactly what *you* do on the phone and keeps a per-step log you can copy or export. It also includes a ShiftOS-L revert wizard (`erase avb_custom_key` + anti-rollback check), an SD-card provisioning bundle builder for `CustomOtterControl`, and a bilingual wiki & glossary.
 
 ```bash
 # Windows: double-click tools/installer/launch_vaultos_gui.bat
@@ -81,8 +82,8 @@ python tools/installer/vaultos_installer.py
 # Optional flags:
 #   --offline --dir <path>   Flash from locally staged release artifacts
 #   --serial <id>            Target a specific device when emulators/other phones are attached
-#   --tag v1.0.3             Select a specific GitHub release tag
-#   --lock                   Gated bootloader-lock flow (blocked on v1.0.x; v2.0+ only)
+#   --tag v2.0.0             Select a specific GitHub release tag
+#   --lock                   Gated bootloader-lock flow (v2.0.0+; enforces 7-point gate + fastboot -w)
 ```
 
 ---
@@ -102,7 +103,7 @@ python tools/installer/vaultos_installer.py
   * `SHA256SUMS`
 
 > [!CAUTION]
-> **Unlocked Bootloader Only (`v1.0.x`)**: All `v1.0.x` releases (`v1.0.0` - `v1.0.3`, including `release_flags.json` with `locked_bootloader_supported: false`) **cannot/must not be booted with a closed bootloader**. Keep the bootloader **unlocked** until verified closed-bootloader support lands in **`v2.0`**.
+> **Legacy `v1.0.x` vs. `v2.0.0`**: Never lock the bootloader on `v1.0.0`–`v1.0.3` (`locked_bootloader_supported: false`). Locking is verified and supported starting with **`v2.0.0`** — always pass `-s <serial>` and lock only via the GUI Installer (Step 4) or `python tools/installer/vaultos_installer.py --lock`.
 
 #### Manual Steps
 1. **Reboot to Fastboot**:
@@ -117,9 +118,9 @@ python tools/installer/vaultos_installer.py
    fastboot flash vbmeta vbmeta.img
    fastboot flash vbmeta_system vbmeta_system.img
    ```
-3. **Optional — Enroll Custom AVB Key** (keep bootloader **unlocked** afterwards on `v1.0.x`):
+3. **Enroll Custom AVB Key** (required for `v2.0.0` Yellow Verified Boot):
    ```bash
-   fastboot flash avb_custom_key avb_custom_key.bin
+   fastboot -s <serial> flash avb_custom_key avb_custom_key.bin
    ```
 4. **Reboot to Recovery**:
    ```bash

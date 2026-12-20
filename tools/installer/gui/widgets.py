@@ -5,7 +5,8 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from .log_store import STEP_LABELS, StepLogStore
+from .i18n import step_label, tr
+from .log_store import StepLogStore
 
 BG = "#0D1117"
 CARD = "#161B22"
@@ -117,18 +118,18 @@ def colored_label(parent: tk.Misc, text: str, color: str, bold: bool = True) -> 
 class LogViewer(tk.Toplevel):
     """Modal-ish window showing the log of exactly one step."""
 
-    def __init__(self, parent: tk.Misc, store: StepLogStore, step_id: str | None) -> None:
+    def __init__(self, parent: tk.Misc, store: StepLogStore, step_id: str | None, lang: str = "en") -> None:
         super().__init__(parent)
-        self.store, self.step_id = store, step_id
-        title = STEP_LABELS.get(step_id, step_id) if step_id else "Alle Schritte"
-        self.title(f"Logs - {title}")
+        self.store, self.step_id, self.lang = store, step_id, lang
+        title = step_label(step_id, lang) if step_id else tr("all_steps", lang)
+        self.title(tr("logs_title", lang, title=title))
         self.geometry("900x560")
         self.configure(bg=BG)
         bar = ttk.Frame(self)
         bar.pack(fill="x", padx=8, pady=6)
-        ttk.Button(bar, text="Aktualisieren", command=self.refresh).pack(side="left")
-        ttk.Button(bar, text="In Zwischenablage kopieren", command=self.copy).pack(side="left", padx=6)
-        ttk.Button(bar, text="Als .txt speichern (Fehlerbericht)", command=self.export).pack(side="left")
+        ttk.Button(bar, text=tr("btn_refresh", lang), command=self.refresh).pack(side="left")
+        ttk.Button(bar, text=tr("btn_copy", lang), command=self.copy).pack(side="left", padx=6)
+        ttk.Button(bar, text=tr("btn_export", lang), command=self.export).pack(side="left")
         self.text = tk.Text(self, bg="#010409", fg=TEXT, font=FONT_MONO, wrap="none", insertbackground=TEXT)
         sb = ttk.Scrollbar(self, command=self.text.yview)
         self.text.configure(yscrollcommand=sb.set)
@@ -144,7 +145,7 @@ class LogViewer(tk.Toplevel):
         self.text.configure(state="normal")
         self.text.delete("1.0", "end")
         if not entries:
-            self.text.insert("end", "(Fuer diesen Schritt gibt es noch keine Eintraege.)\n")
+            self.text.insert("end", tr("no_logs_yet", self.lang) + "\n")
         for e in entries:
             self.text.insert("end", e.format() + "\n", e.level)
         self.text.configure(state="disabled")

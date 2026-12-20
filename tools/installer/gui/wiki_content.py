@@ -1,130 +1,298 @@
-"""Beginner-friendly wiki, glossary and post-install guide (German, English terms in brackets)."""
+"""Bilingual beginner-friendly wiki, glossary, and checklists (EN default, DE optional)."""
 
 from __future__ import annotations
 
-GLOSSARY: list[tuple[str, str]] = [
-    ("Bootloader",
-     "Das allererste Programm, das beim Einschalten laeuft. Es startet Android und entscheidet, ob "
-     "fremde Software geladen werden darf. Du erreichst ihn mit Power + Lautstaerke oder per 'adb reboot bootloader'."),
-    ("Entsperrter Bootloader (unlocked)",
-     "Der Bootloader laedt auch Software, die nicht vom Hersteller stammt. Noetig, um VaultOs zu installieren. "
-     "Beim Entsperren werden alle Nutzerdaten geloescht. Beim Start erscheint eine orange Warnung."),
-    ("Gesperrter Bootloader (locked)",
-     "Der Bootloader startet nur Software, deren Signatur zum hinterlegten Schluessel passt. Schuetzt gegen "
-     "Manipulation, wenn jemand dein Handy in die Finger bekommt. Bei VaultOs ist das dein eigener Schluessel."),
-    ("OEM-Entsperrung (OEM unlocking)",
-     "Schalter in Android unter Entwickleroptionen. Nur wenn er AN war, darf der Bootloader per Fastboot "
-     "entsperrt werden ('get_unlock_ability = 1'). Schalte ihn erst AUS, wenn VaultOs gesperrt sauber gestartet ist - "
-     "danach gibt es keinen Notausgang mehr."),
-    ("Fastboot",
-     "Der Wartungsmodus des Bootloaders. Das Handy zeigt einen Text-Bildschirm, der PC kann mit dem Programm "
-     "'fastboot' Befehle senden (z.B. entsperren, Partitionen schreiben)."),
-    ("Fastbootd",
-     "Ein zweiter Fastboot-Modus, der in der Recovery laeuft und dynamische Partitionen (system, vendor ...) "
-     "bearbeiten kann. Dieses Tool braucht ihn nicht: VaultOs wird per ADB-Sideload installiert."),
-    ("Recovery",
-     "Mini-System zur Wartung (Update einspielen, Werksreset). VaultOs nutzt die LineageOS-Recovery. "
-     "Dort waehlst du 'Apply update' -> 'Apply from ADB'."),
-    ("ADB & Sideload",
-     "ADB ist das Programm, mit dem der PC mit Android spricht. 'Sideload' schickt eine Update-ZIP vom PC in die Recovery."),
-    ("A/B-Slots",
-     "Das Handy hat zwei Systemplaetze (a und b). Ein Update landet im inaktiven Slot; wenn er nicht bootet, wird der alte "
-     "Slot wieder benutzt. Ein Slot kann nach mehreren Fehlstarts als 'unbootable' markiert werden."),
-    ("Verified Boot / AVB 2.0",
-     "Beim Start wird jede Systemdatei kryptografisch geprueft. Farben: Gruen = Hersteller-Signatur, "
-     "Gelb = eigener Schluessel (so ist VaultOs gesperrt), Orange = Bootloader entsperrt, Rot = Pruefung fehlgeschlagen."),
-    ("Gelber Startbildschirm",
-     "Bei gesperrtem Bootloader mit eigenem Schluessel normal und nicht abschaltbar. Er zeigt den Anfang des "
-     "SHA-256-Fingerabdrucks deines Schluessels. Vergleiche ihn mit dem Wert, den dieses Tool anzeigt."),
-    ("dm-verity",
-     "Prueft waehrend des Betriebs, ob System-Dateien veraendert wurden. Passen Images und System nicht zusammen, "
-     "startet das Handy immer wieder neu."),
-    ("Anti-Rollback-Index",
-     "Zaehler im Handy, der verhindert, dass aeltere (unsichere) Software gestartet wird. Er steigt nur. "
-     "Dieses Tool prueft vor dem Sperren, dass der Index nicht hoeher ist als der des VaultOs-Images."),
-    ("SELinux (Enforcing)",
-     "Zusaetzlicher Schutz, der jeder App und jedem Dienst nur erlaubte Zugriffe gibt. VaultOs laeuft im strengen Modus."),
-    ("Root / KernelSU-Next",
-     "Root bedeutet Administrator-Rechte. VaultOs bringt KernelSU-Next mit. Gib Root nur Apps, denen du vertraust und "
-     "die es wirklich brauchen (z.B. CustomOtterControl, ein Backup-Tool)."),
-    ("Hardware-Air-Gap",
-     "Im VaultOs-Kernel sind USB-Datenverbindung, WLAN-Chip und Mobilfunk-Modem abgeschaltet. Laden per USB-C funktioniert weiter, "
-     "der PC sieht aber kein Datengeraet. Deshalb gibt es im normalen Betrieb kein ADB. Bluetooth und NFC bleiben aktiv."),
-    ("Downgrade-Warnung in der Recovery",
-     "Beim Installieren warnt die Recovery evtl. 'This package will downgrade your system'. Das ist beim Wechsel von "
-     "ShiftOS zu VaultOs normal, weil die Build-Zeitstempel verglichen werden. Es ist unkritisch, solange dieses Tool "
-     "den Anti-Rollback-Index vorher geprueft hat. Bestaetige mit 'Yes'/'Install anyway'."),
-    ("init_user0_failed",
-     "Meldung der Recovery: 'Can't load Android system ... Reason: init_user0_failed'. Trat beim ersten Start nach dem Sperren "
-     "auf. Loesung: in der Recovery 'Factory data reset' waehlen und neu starten."),
-    ("EDL / 9008 & Secure Boot",
-     "Qualcomm-Notfallmodus. Beim SHIFTphone 8 gibt es keinen oeffentlichen, signierten Loader dafuer. Ist das Handy "
-     "nach dem Sperren nicht mehr zu retten, bleibt nur der SHIFT-Reparaturservice. Darum die strengen Pruefungen."),
-]
+GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
+    "en": [
+        ("Bootloader",
+         "The very first program that runs when the phone powers on. It starts Android and decides whether "
+         "custom operating systems may load. Enter it with Power + Volume or 'adb reboot bootloader'."),
+        ("Unlocked Bootloader",
+         "Allows loading software not signed by the manufacturer. Required to install VaultOs. "
+         "Unlocking wipes all user data and displays an orange warning on boot."),
+        ("Locked Bootloader",
+         "Only boots software verified against the enrolled signing key. Protects against tampering if "
+         "someone gains physical access. On VaultOs, that key is your custom AVB key."),
+        ("OEM Unlocking",
+         "Toggle inside Android Developer Options. While ON, fastboot is allowed to unlock the bootloader "
+         "('get_unlock_ability = 1'). Never turn it OFF until AFTER your locked boot reaches the home screen."),
+        ("Fastboot",
+         "The bootloader's maintenance mode. Displays a text menu on the phone while your PC sends commands "
+         "using 'fastboot' (unlock, verify slots, flash signed partitions)."),
+        ("Fastbootd",
+         "A secondary fastboot mode running inside Recovery to modify dynamic partitions (system, vendor). "
+         "VaultOs installer uses ADB sideload instead so firmware partitions update atomically too."),
+        ("Recovery",
+         "Minimal maintenance OS (updates, factory reset). VaultOs uses LineageOS Recovery where you tap "
+         "'Apply update' -> 'Apply from ADB'."),
+        ("ADB & Sideload",
+         "ADB lets your computer communicate with Android/Recovery. 'Sideload' streams a full OTA ZIP from PC to Recovery."),
+        ("A/B Slots",
+         "Two complete OS slots ('a' and 'b'). Updates write to the inactive slot so the previous slot remains "
+         "as a fallback. Before locking, both slots should run identical AVB-signed production images."),
+        ("Verified Boot / AVB 2.0",
+         "Cryptographic boot chain check. States: Green = factory key, Yellow = custom key (VaultOs locked), "
+         "Orange = unlocked bootloader, Red = verification failed / untrusted OS."),
+        ("Yellow Boot Screen",
+         "Normal and permanent when locked with a custom AVB key. Displays the start of the key's SHA-256 "
+         "fingerprint (54085da3...). Compare it with the value shown by this installer."),
+        ("dm-verity",
+         "Kernel integrity check that verifies system partitions on read. Mismatched vbmeta vs. super causes "
+         "restarts when locked — this installer prevents that by extracting images directly from payload.bin."),
+        ("Anti-Rollback Index",
+         "Monotonic counter inside the bootloader that blocks downgrading to older vulnerable OS versions. "
+         "This installer verifies device indices <= target image indices before locking."),
+        ("SELinux (Enforcing)",
+         "Mandatory access control restricting every app and service to least privilege. VaultOs runs Enforcing."),
+        ("Root / KernelSU-Next",
+         "Administrator access inside Android, managed by KernelSU-Next. Only grant root to apps that truly "
+         "need it (e.g. CustomOtterControl, backup tools)."),
+        ("Hardware Air-Gap",
+         "USB data (dwc3), Wi-Fi (wcn6750), and cellular modem (pil_modem) are disabled in the production DTB. "
+         "USB-C charging still works (via PMIC) and Bluetooth/NFC stay active, while PCs see no USB data device."),
+        ("Downgrade Warning (Recovery)",
+         "When switching from ShiftOS to VaultOs, Recovery may warn 'This package will downgrade your system' "
+         "based on build timestamps. Safe to tap 'Yes' once this tool confirms anti-rollback parity."),
+        ("Signature Verification Failed (ShiftOS Revert)",
+         "When sideloading official ShiftOS-L inside VaultOs Recovery, Recovery checks for the VaultOs key and "
+         "shows 'Signature verification failed'. Expected when reverting — tap 'Yes' only for official ShiftOS ZIPs."),
+        ("init_user0_failed",
+         "Recovery message seen if /metadata carries stale encryption keys after locking ('orange' -> 'yellow'). "
+         "This tool runs 'fastboot -w' before locking; if it still appears, choose 'Factory data reset' in Recovery."),
+        ("EDL / 9008 & Secure Boot",
+         "Qualcomm emergency download mode. Retail SHIFTphone 8 enforces Secure Boot with no public signed Firehose "
+         "loader — if locked with a bad image and get_unlock_ability == 0, only SHIFT repair service can recover it."),
+    ],
+    "de": [
+        ("Bootloader",
+         "Das erste Programm beim Einschalten. Es startet Android und entscheidet, ob fremde Software geladen "
+         "werden darf. Erreichbar mit Power + Lautstärke oder 'adb reboot bootloader'."),
+        ("Entsperrter Bootloader (unlocked)",
+         "Erlaubt Software, die nicht vom Hersteller stammt. Nötig für VaultOs. Löscht alle Nutzerdaten "
+         "und zeigt beim Start eine orange Warnung."),
+        ("Gesperrter Bootloader (locked)",
+         "Startet nur Software mit passender Signatur. Schützt gegen Manipulation bei physischem Zugriff. "
+         "Bei VaultOs ist das dein eigener AVB-Schlüssel."),
+        ("OEM-Entsperrung (OEM unlocking)",
+         "Schalter in den Entwickleroptionen. Nur wenn er AN ist, darf Fastboot entsperren ('get_unlock_ability = 1'). "
+         "Erst AUS schalten, wenn VaultOs gesperrt sauber bis zum Homescreen lief."),
+        ("Fastboot",
+         "Wartungsmodus des Bootloaders. Der PC kann über 'fastboot' Befehle senden (prüfen, entsperren, flashen)."),
+        ("Fastbootd",
+         "Zweiter Fastboot-Modus in der Recovery für dynamische Partitionen. VaultOs nutzt stattdessen ADB-Sideload, "
+         "damit auch Firmware-Partitionen atomar mitaktualisiert werden."),
+        ("Recovery",
+         "Mini-Wartungssystem (Updates, Werksreset). In der LineageOS-Recovery wählst du 'Apply update' -> 'Apply from ADB'."),
+        ("ADB & Sideload",
+         "ADB verbindet PC und Android/Recovery. 'Sideload' überträgt eine Update-ZIP vom PC in die Recovery."),
+        ("A/B-Slots",
+         "Zwei Systemplätze ('a' und 'b'). Updates landen im inaktiven Slot. Vor dem Sperren sollten beide Slots "
+         "identische, AVB-signierte Produktions-Images tragen."),
+        ("Verified Boot / AVB 2.0",
+         "Kryptografische Startprüfung. Grün = Hersteller, Gelb = eigener Schlüssel (VaultOs gesperrt), "
+         "Orange = entsperrt, Rot = Prüfung fehlgeschlagen."),
+        ("Gelber Startbildschirm",
+         "Normal und nicht abschaltbar bei eigenem AVB-Schlüssel. Zeigt den Anfang des SHA-256-Fingerabdrucks "
+         "(54085da3...). Vergleiche ihn mit der Anzeige dieses Tools."),
+        ("dm-verity",
+         "Prüft Systempartitionen im Betrieb auf Änderungen. Unterschiedliche vbmeta-/super-Stände verursachen "
+         "Neustarts — das Tool verhindert das über Extraktion direkt aus payload.bin."),
+        ("Anti-Rollback-Index",
+         "Zähler gegen das Einspielen älterer, unsicherer Versionen. Das Tool prüft vor dem Sperren, dass der "
+         "Gerätezähler <= Image-Index ist."),
+        ("SELinux (Enforcing)",
+         "Zugriffsschutz, der Apps und Diensten nur erlaubte Rechte gibt. VaultOs läuft im strengen Enforcing-Modus."),
+        ("Root / KernelSU-Next",
+         "Administrator-Rechte über KernelSU-Next. Nur vertrauenswürdigen Apps erlauben (z. B. CustomOtterControl, Backup-App)."),
+        ("Hardware-Air-Gap",
+         "USB-Daten (dwc3), WLAN (wcn6750) und Mobilfunkmodem (pil_modem) sind im Kernel-DTB abgeschaltet. "
+         "Laden per USB-C (PMIC) sowie Bluetooth und NFC bleiben aktiv; der PC sieht kein USB-Datengerät."),
+        ("Downgrade-Warnung (Recovery)",
+         "Beim Wechsel von ShiftOS zu VaultOs vergleicht die Recovery Build-Zeitstempel und warnt ggf. vor einem "
+         "Downgrade. Nach bestandener Anti-Rollback-Prüfung sicher mit 'Yes' bestätigen."),
+        ("Signature verification failed (Rückweg zu ShiftOS)",
+         "Beim Sideload von offiziellem ShiftOS-L prüft die VaultOs-Recovery ihren eigenen Schlüssel und warnt. "
+         "Beim Zurückwechseln normal — nur bei offiziellen ZIPs von downloads.shiftphones.com mit 'Yes' bestätigen."),
+        ("init_user0_failed",
+         "Kann nach dem Wechsel 'orange' -> 'yellow' auftreten, falls /metadata alte Keys enthält. "
+         "Das Tool führt vor dem Lock 'fastboot -w' aus; falls die Meldung doch erscheint: 'Factory data reset' wählen."),
+        ("EDL / 9008 & Secure Boot",
+         "Qualcomm-Notfallmodus. Beim SHIFTphone 8 gibt es keinen öffentlichen signierten Firehose-Loader — "
+         "darum sperrt dieses Tool niemals ohne bestandene 7-Punkte-Prüfung."),
+    ],
+}
 
-FAQ_RISKS: list[tuple[str, str]] = [
-    ("Was kann schiefgehen?",
-     "Wird der Bootloader gesperrt, obwohl Images nicht zusammenpassen oder die Notfall-Entsperrung aus ist, kann das Handy "
-     "unbrauchbar werden. Dieses Tool prueft das vorher und sperrt sonst nicht."),
-    ("Welche Daten gehen verloren?",
-     "Entsperren, Sperren, Werksreset und Erstinstallation loeschen alle Daten auf dem Handy. Sichere vorher alles."),
-    ("Was braucht der Rechner?",
-     "Android Platform-Tools (adb & fastboot). Unter Windows evtl. ein Fastboot-Treiber (Geraete-Manager -> "
-     "'Android Bootloader Interface'). Der Treiber haengt oft am USB-Port: nutze danach denselben Port."),
-    ("Warum kein WLAN/Internet am Handy?",
-     "VaultOs ist bewusst ein Air-Gap-System. Updates kommen ueber SD-Karte und CustomOtterControl."),
-    ("Funktioniert das mit anderen Handys?",
-     "Nein. Das Tool unterstuetzt nur das SHIFTphone 8 (otter). Andere Geraete nur nach ausdruecklicher Warnung und auf eigenes Risiko."),
-]
+FAQ_RISKS_BY_LANG: dict[str, list[tuple[str, str]]] = {
+    "en": [
+        ("What can go wrong?",
+         "Locking the bootloader with mismatched images or get_unlock_ability == 0 can permanently lock out recovery. "
+         "This installer checks every gate first and refuses to lock otherwise."),
+        ("Which data is erased?",
+         "Unlocking, locking, factory reset, and clean installation erase all user data. Back up everything first."),
+        ("What do I need on my computer?",
+         "Android Platform-Tools (adb & fastboot) — use the 1-Click Auto-Install button in Step 1. On Windows, "
+         "Fastboot may need the Google 'Android Bootloader Interface' driver (bound per USB port)."),
+        ("Why is there no Wi-Fi or cellular?",
+         "VaultOs is intentionally air-gapped. Apps and offline content update via SD card and CustomOtterControl."),
+        ("Does this work on other phones?",
+         "No. Only SHIFTphone 8 (otter) is supported. Other devices trigger an explicit brick-risk warning."),
+    ],
+    "de": [
+        ("Was kann schiefgehen?",
+         "Sperren mit unpassenden Images oder get_unlock_ability == 0 kann das Gerät dauerhaft aussperren. "
+         "Dieses Tool prüft vorher alle Sicherheits-Gates und blockiert sonst."),
+        ("Welche Daten gehen verloren?",
+         "Entsperren, Sperren, Werksreset und Erstinstallation löschen alle Daten. Vorher alles sichern."),
+        ("Was braucht der Rechner?",
+         "Android Platform-Tools (adb & fastboot) — per 1-Klick in Schritt 1 installierbar. Unter Windows wird "
+         "im Fastboot ggf. der Treiber 'Android Bootloader Interface' benötigt (USB-Port-gebunden)."),
+        ("Warum gibt es kein WLAN/Mobilfunk?",
+         "VaultOs ist bewusst air-gapped. Updates laufen offline über SD-Karte und CustomOtterControl."),
+        ("Funktioniert es auf anderen Handys?",
+         "Nein. Nur SHIFTphone 8 (otter) wird unterstützt. Andere Geräte lösen eine explizite Warnung aus."),
+    ],
+}
 
-INSTALL_APPS: list[tuple[str, str]] = [
-    ("CustomOtterControl", "Steuerzentrale: Sperr-Pruefung, SD-Karten-Import, Pflicht-Updates der Apps."),
-    ("KernelSU", "Verwaltung der Root-Rechte. Pruefe jede Anfrage genau."),
-    ("Kiwix", "Offline-Bibliothek (z.B. Wikipedia, Anleitungen) ohne Internet."),
-    ("Briar", "Verschluesselter Messenger ohne Server (Bluetooth/Tor)."),
-    ("ParAnnoying", "Mitgelieferte VaultOs-App."),
-    ("Jelly", "Mitgelieferter Browser."),
-    ("Collabora", "Office-Dokumente offline ansehen und bearbeiten."),
-    ("Launcher3", "Startbildschirm."),
-]
+INSTALL_APPS_BY_LANG: dict[str, list[tuple[str, str]]] = {
+    "en": [
+        ("CustomOtterControl", "Control center: lock-readiness audit, SD-card bundle import, mandatory app updates."),
+        ("KernelSU", "Root permission manager. Review every prompt carefully."),
+        ("Kiwix", "Offline encyclopedia and manual library without internet."),
+        ("Briar", "Serverless encrypted messenger (works locally over Bluetooth)."),
+        ("ParAnnoying", "Bundled VaultOs companion app."),
+        ("Jelly", "Bundled lightweight browser."),
+        ("Collabora", "Offline office document viewer and editor."),
+        ("Launcher3", "Home screen launcher."),
+    ],
+    "de": [
+        ("CustomOtterControl", "Steuerzentrale: Lock-Readiness-Check, SD-Karten-Import, Pflicht-Updates."),
+        ("KernelSU", "Verwaltung der Root-Rechte. Jede Anfrage genau prüfen."),
+        ("Kiwix", "Offline-Bibliothek (z. B. Wikipedia, Handbücher) ohne Internet."),
+        ("Briar", "Verschlüsselter Messenger ohne Server (z. B. über Bluetooth)."),
+        ("ParAnnoying", "Mitgelieferte VaultOs-App."),
+        ("Jelly", "Mitgelieferter Browser."),
+        ("Collabora", "Office-Dokumente offline öffnen und bearbeiten."),
+        ("Launcher3", "Startbildschirm."),
+    ],
+}
 
-NEXT_STEPS: list[str] = [
-    "Richte das Handy ein (SetupWizard) und oeffne CustomOtterControl.",
-    "Erlaube in KernelSU nur CustomOtterControl (und ggf. ein Backup-Tool) Root-Zugriff.",
-    "Starte in CustomOtterControl den Lock-Readiness-Check: er sollte 0 Blocker zeigen.",
-    "Sicherung: Daten regelmaessig auf SD-Karte oder per Backup-App sichern; ohne Cloud gibt es kein automatisches Backup.",
-    "Updates: Mit Tab 'SD-Karte vorbereiten' ein Bundle bauen, SD-Karte einlegen und in CustomOtterControl importieren.",
-    "OEM-Entsperrung erst AUS stellen, wenn VaultOs gesperrt (gelber Bildschirm) sauber bis zum Homescreen gestartet ist.",
-]
+NEXT_STEPS_BY_LANG: dict[str, list[str]] = {
+    "en": [
+        "Complete the offline SetupWizard and open CustomOtterControl.",
+        "In KernelSU, grant root ONLY to CustomOtterControl (and an offline backup app if you use one).",
+        "Run the Lock Readiness Check in CustomOtterControl and confirm 0 blockers.",
+        "Back up data regularly to microSD (no cloud backup exists on an air-gapped phone).",
+        "Use tab 'Prepare SD Card' to package updated APKs/files and import them in CustomOtterControl.",
+        "Only turn 'OEM unlocking' OFF after a locked Yellow Verified Boot reaches the home screen cleanly.",
+    ],
+    "de": [
+        "SetupWizard durchlaufen und CustomOtterControl öffnen.",
+        "In KernelSU Root NUR für CustomOtterControl (und ggf. eine Backup-App) freigeben.",
+        "In CustomOtterControl den Lock-Readiness-Check starten (Ziel: 0 Blocker).",
+        "Daten regelmäßig auf microSD sichern (ohne Cloud gibt es kein automatisches Backup).",
+        "Über 'SD-Karte vorbereiten' Updates paketieren und in CustomOtterControl importieren.",
+        "'OEM-Entsperrung' erst AUS schalten, wenn der gesperrte Yellow-Boot sauber im Homescreen angekommen ist.",
+    ],
+}
 
-PHONE_PREP_STEPS: list[str] = [
-    "Akku auf mindestens 50 % laden und wichtige Daten sichern (alles wird geloescht).",
-    "Einstellungen -> Ueber das Telefon -> 7x auf 'Build-Nummer' tippen (Entwickleroptionen aktivieren).",
-    "Einstellungen -> System -> Entwickleroptionen -> 'OEM-Entsperrung' einschalten (PIN bestaetigen).",
-    "Optional: 'USB-Debugging' einschalten (erlaubt 'adb reboot bootloader').",
-    "Mit einem Datenkabel am PC anschliessen (kein reines Ladekabel).",
-    "Handy ausschalten und mit Power + Lauter in den Bootloader (Fastboot) starten, falls kein ADB.",
-]
+PHONE_PREP_STEPS_BY_LANG: dict[str, list[str]] = {
+    "en": [
+        "Charge the phone to at least 50% and back up all important data.",
+        "Settings -> About phone -> tap 'Build number' 7 times to enable Developer Options.",
+        "Settings -> System -> Developer options -> enable 'OEM unlocking' (confirm PIN).",
+        "Optional: enable 'USB debugging' so this tool can reboot to bootloader automatically.",
+        "Connect using a real USB-C data cable (not charge-only).",
+        "If not in ADB, power off and hold Power + Volume Up to enter Fastboot mode.",
+    ],
+    "de": [
+        "Akku auf mindestens 50 % laden und alle wichtigen Daten sichern.",
+        "Einstellungen -> Über das Telefon -> 7× auf 'Build-Nummer' tippen (Entwickleroptionen aktivieren).",
+        "Einstellungen -> System -> Entwickleroptionen -> 'OEM-Entsperrung' einschalten (PIN bestätigen).",
+        "Optional: 'USB-Debugging' aktivieren (erlaubt automatischen Neustart in den Bootloader).",
+        "Mit einem echten USB-C-Datenkabel verbinden (kein reines Ladekabel).",
+        "Ohne ADB: Handy ausschalten und Power + Lauter für Fastboot gedrückt halten.",
+    ],
+}
 
-RECOVERY_STEPS: list[str] = [
-    "Nur bei Neuinstallation: 'Factory reset' -> 'Format data / factory reset'.",
-    "Im Hauptmenue: 'Apply update' -> 'Apply from ADB'.",
-    "Warnung 'This package will downgrade your system'? Mit 'Yes'/'Install anyway' bestaetigen (siehe Glossar).",
-    "Warte, bis das Tool die ZIP uebertragen hat. Bei ca. 47 % kann der Balken stehenbleiben - das ist normal.",
-    "Danach 'Reboot system now' waehlen.",
-]
+RECOVERY_STEPS_BY_LANG: dict[str, list[str]] = {
+    "en": [
+        "First install only: 'Factory reset' -> 'Format data / factory reset'.",
+        "In Recovery main menu: 'Apply update' -> 'Apply from ADB'.",
+        "If Recovery warns 'This package will downgrade your system', tap 'Yes / Install anyway'.",
+        "Wait for transfer to finish (pausing near ~47% is normal).",
+        "After completion, select 'Reboot system now' (or 'Advanced' -> 'Reboot to bootloader' for 2-slot sync).",
+    ],
+    "de": [
+        "Nur bei Neuinstallation: 'Factory reset' -> 'Format data / factory reset'.",
+        "Im Hauptmenü: 'Apply update' -> 'Apply from ADB'.",
+        "Bei Warnung 'This package will downgrade your system': 'Yes / Install anyway' tippen.",
+        "Warten, bis die Übertragung fertig ist (Pause bei ca. 47 % ist normal).",
+        "Danach 'Reboot system now' (oder 'Advanced' -> 'Reboot to bootloader' für Slot-Sync) wählen.",
+    ],
+}
 
-POST_BOOT_CHECKLIST: list[str] = [
-    "Das Handy startet bis zum SetupWizard/Homescreen (kein Neustart-Schleife).",
-    "Kein ROTER Warnbildschirm ('Operating system can't be trusted').",
-    "CustomOtterControl zeigt im Lock-Readiness-Check keine Blocker.",
-    "SELinux steht auf 'Enforcing'.",
-    "Optional: Bluetooth und NFC lassen sich einschalten.",
-]
+POST_BOOT_CHECKLIST_BY_LANG: dict[str, list[str]] = {
+    "en": [
+        "Phone reaches SetupWizard / home screen cleanly (no bootloop).",
+        "No RED warning screen ('Operating system can't be trusted').",
+        "CustomOtterControl Lock Readiness Check reports 0 blockers.",
+        "SELinux reports 'Enforcing'.",
+        "Optional: Bluetooth and NFC toggle on cleanly.",
+    ],
+    "de": [
+        "Handy startet sauber bis SetupWizard / Homescreen (kein Bootloop).",
+        "Kein ROTER Warnbildschirm ('Operating system can't be trusted').",
+        "CustomOtterControl Lock-Readiness-Check zeigt 0 Blocker.",
+        "SELinux steht auf 'Enforcing'.",
+        "Optional: Bluetooth und NFC lassen sich einschalten.",
+    ],
+}
+
+SHIFTOS_REVERT_STEPS_BY_LANG: dict[str, list[str]] = {
+    "en": [
+        "Bootloader must be UNLOCKED (if locked, turn OEM unlocking ON in Android and unlock first).",
+        "Click 'Erase VaultOs AVB Key' so Stock ShiftOS can re-lock to GREEN state later.",
+        "Load ShiftOS builds and download the latest FULL ShiftOS-L OTA (e.g. 7.2.L, not incremental '_FROM_').",
+        "Prep Recovery (uses temporary USB-debug boot images from VaultOs download folder) and tap 'Apply update' -> 'Apply from ADB'.",
+        "Sideload ShiftOS-L (tap 'Yes' on 'Signature verification failed'), factory reset, and boot once before optional Stock Re-Lock.",
+    ],
+    "de": [
+        "Bootloader muss ENTSPERRT sein (falls gesperrt, erst in Android OEM-Entsperrung aktivieren und entsperren).",
+        "'VaultOs AVB-Key löschen' klicken, damit Stock ShiftOS später wieder auf GRÜN sperren kann.",
+        "ShiftOS-Versionen laden und das neueste VOLLSTÄNDIGE ShiftOS-L OTA herunterladen (z. B. 7.2.L, kein '_FROM_').",
+        "Recovery vorbereiten (nutzt temporäre USB-Debug-Boot-Images aus dem VaultOs-Ordner) und 'Apply update' -> 'Apply from ADB' wählen.",
+        "ShiftOS-L per Sideload einspielen ('Signature verification failed' mit 'Yes' bestätigen), Werksreset, einmal booten, danach optional Stock sperren.",
+    ],
+}
+
+# Backwards-compatible default English exports
+GLOSSARY = GLOSSARY_BY_LANG["en"]
+FAQ_RISKS = FAQ_RISKS_BY_LANG["en"]
+INSTALL_APPS = INSTALL_APPS_BY_LANG["en"]
+NEXT_STEPS = NEXT_STEPS_BY_LANG["en"]
+PHONE_PREP_STEPS = PHONE_PREP_STEPS_BY_LANG["en"]
+RECOVERY_STEPS = RECOVERY_STEPS_BY_LANG["en"]
+POST_BOOT_CHECKLIST = POST_BOOT_CHECKLIST_BY_LANG["en"]
+SHIFTOS_REVERT_STEPS = SHIFTOS_REVERT_STEPS_BY_LANG["en"]
 
 
-def search_glossary(query: str) -> list[tuple[str, str]]:
+def get_content(name: str, lang: str = "en"):
+    mapping = {
+        "glossary": GLOSSARY_BY_LANG,
+        "faq": FAQ_RISKS_BY_LANG,
+        "apps": INSTALL_APPS_BY_LANG,
+        "next_steps": NEXT_STEPS_BY_LANG,
+        "phone_prep": PHONE_PREP_STEPS_BY_LANG,
+        "recovery_steps": RECOVERY_STEPS_BY_LANG,
+        "post_boot": POST_BOOT_CHECKLIST_BY_LANG,
+        "shiftos_revert": SHIFTOS_REVERT_STEPS_BY_LANG,
+    }[name]
+    return mapping.get(lang) or mapping["en"]
+
+
+def search_glossary(query: str, lang: str = "en") -> list[tuple[str, str]]:
+    items = get_content("glossary", lang)
     q = query.strip().lower()
     if not q:
-        return list(GLOSSARY)
-    return [(t, d) for t, d in GLOSSARY if q in t.lower() or q in d.lower()]
+        return list(items)
+    return [(t, d) for t, d in items if q in t.lower() or q in d.lower()]

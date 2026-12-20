@@ -5,13 +5,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
@@ -33,7 +36,23 @@ LogFn = Callable[[str, str], None]
 ProgressFn = Callable[[Optional[float], str], None]
 
 PLATFORM_TOOLS_URL = "https://developer.android.com/tools/releases/platform-tools"
+PLATFORM_TOOLS_ZIP_URLS = {
+    "windows": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+    "linux": "https://dl.google.com/android/repository/platform-tools-latest-linux.zip",
+}
+LOCAL_TOOLS_DIR = Path.home() / ".vaultos" / "platform-tools"
 EXPECTED_PRODUCT = vi.EXPECTED_PRODUCT
+
+
+def _prepend_local_tools_to_path() -> None:
+    if LOCAL_TOOLS_DIR.is_dir():
+        tools_str = str(LOCAL_TOOLS_DIR)
+        parts = os.environ.get("PATH", "").split(os.pathsep)
+        if tools_str not in parts:
+            os.environ["PATH"] = tools_str + os.pathsep + os.environ.get("PATH", "")
+
+
+_prepend_local_tools_to_path()
 
 # Partitions this tool may ever write via fastboot. Everything else is refused.
 SAFE_FLASH_PARTITIONS = {
@@ -152,6 +171,7 @@ def _capture_installer_call(fn, log: LogFn, *args, **kwargs) -> bool:
 
 
 def check_platform_tools() -> dict:
+    _prepend_local_tools_to_path()
     result = {"adb": None, "fastboot": None, "url": PLATFORM_TOOLS_URL}
     for tool in ("adb", "fastboot"):
         if shutil.which(tool) is None:
@@ -160,6 +180,49 @@ def check_platform_tools() -> dict:
         if rc == 0 and out:
             result[tool] = out.splitlines()[0]
     return result
+
+
+def download_platform_tools(log: LogFn, progress: ProgressFn) -> dict:
+    """Download Google's official Android Platform-Tools into ~/.vaultos/platform-tools."""
+    sys_name = platform.system().lower()
+    if sys_name.startswith("win"):
+        zip_url = PLATFORM_TOOLS_ZIP_URLS["windows"]
+    elif sys_name.startswith("linux"):
+        zip_url = PLATFORM_TOOLS_ZIP_URLS["linux"]
+    else:
+        raise OperationError(
+            f"Automatic Platform-Tools download is supported on Windows and Linux (detected: {sys_name}). "
+            f"Download manually from {PLATFORM_TOOLS_URL}"
+        )
+
+    parent = LOCAL_TOOLS_DIR.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    zip_path = parent / "platform-tools-latest.zip"
+    log(f"Downloading {zip_url} ...")
+    download_file(zip_url, zip_path, log, progress)
+
+    if LOCAL_TOOLS_DIR.exists():
+        shutil.rmtree(LOCAL_TOOLS_DIR, ignore_errors=True)
+    log(f"Extracting Platform-Tools into {parent} ...")
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(parent)
+    try:
+        zip_path.unlink()
+    except OSError:
+        pass
+
+    if not sys_name.startswith("win") and LOCAL_TOOLS_DIR.is_dir():
+        for exe in ("adb", "fastboot", "mke2fs", "etc1tool", "hprof-conv"):
+            p = LOCAL_TOOLS_DIR / exe
+            if p.exists():
+                p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+    _prepend_local_tools_to_path()
+    tools = check_platform_tools()
+    if not tools["adb"] or not tools["fastboot"]:
+        raise OperationError("Platform-Tools extracted, but adb/fastboot failed to run.")
+    log(f"Ready: {tools['adb']} | {tools['fastboot']}")
+    return tools
 
 
 def inspect_device(preferred_serial: str | None = None) -> DeviceInfo:
@@ -324,6 +387,25 @@ def sideload_zip(serial: str, zip_path: Path, log: LogFn, progress: ProgressFn) 
 def restore_slot_production_boot(serial: str, slot: str, work_dir: Path, log: LogFn) -> None:
     for part, name in ((f"boot_{slot}", "boot.img"), (f"vendor_boot_{slot}", "vendor_boot.img")):
         fastboot_flash(serial, part, work_dir / name, log)
+
+
+def flash_debug_boot(serial: str, slot: str, work_dir: Path, log: LogFn) -> None:
+    """Flash USB-debug boot/vendor_boot (for developer testing with an UNLOCKED bootloader only)."""
+    info = inspect_device(serial)
+    if info.unlocked is not True:
+        raise OperationError("Bootloader must be unlocked to flash Developer USB-Debug boot images.")
+    for part, name in ((f"boot_{slot}", "boot-usb-debug.img"), (f"vendor_boot_{slot}", "vendor_boot-usb-debug.img")):
+        fastboot_flash(serial, part, work_dir / name, log)
+
+
+def erase_avb_custom_key(serial: str, log: LogFn) -> None:
+    """Erase the enrolled VaultOs avb_custom_key while unlocked (required before Stock ShiftOS re-lock)."""
+    info = inspect_device(serial)
+    if info.unlocked is not True:
+        raise OperationError("Bootloader must be unlocked before erasing avb_custom_key.")
+    rc = run_logged(vi.fastboot_cmd(serial, "erase", "avb_custom_key"), log)
+    if rc != 0:
+        raise OperationError("'fastboot erase avb_custom_key' failed.")
 
 
 def ram_boot_test(serial: str, boot_img: Path, log: LogFn) -> None:
