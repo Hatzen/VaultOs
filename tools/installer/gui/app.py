@@ -1293,8 +1293,16 @@ class VaultOsInstallerApp(tk.Tk):
 
         packs = card(sf.inner, self._t("sd_packs_card"))
         paragraph(packs, self._t("sd_packs_desc"), muted=True)
+        paragraph(packs, self._t("sd_packs_model_note"), muted=True)
         rp = self.button_row(packs)
         self.action(rp, self._t("sd_btn_collabora"), self.do_download_collabora, "Accent.TButton").pack(side="left")
+        rp2 = self.button_row(packs)
+        self.action(rp2, self._t("sd_btn_rtranslator"), lambda: self.do_download_github_pack(
+            "niedev/RTranslator", "nie.translator.rtranslator", ("arm64",), "RTranslator"
+        )).pack(side="left")
+        self.action(rp2, self._t("sd_btn_offline_translator"), lambda: self.do_download_github_pack(
+            "DavidVentura/offline-translator", "dev.davidv.translator", ("arm64", "universal"), "offline-translator"
+        )).pack(side="left", padx=8)
 
         a = card(sf.inner, self._t("sd_apps_card"))
         self.apk_list = tk.Listbox(
@@ -1395,6 +1403,23 @@ class VaultOsInstallerApp(tk.Tk):
             messagebox.showinfo("OK", self._t("sd_collabora_done", path=apk_path))
 
         self.run_task("sd_prep", self._t("sd_btn_collabora"), fn, done)
+
+    def do_download_github_pack(
+        self, repo: str, pkg: str, prefer_substrings: tuple[str, ...], display_name: str
+    ) -> None:
+        dest = Path.home() / ".vaultos" / "downloads" / "sd_packs"
+
+        def fn(log, progress):
+            return sd_preparer.download_github_release_apk(repo, pkg, prefer_substrings, dest, log, progress)
+
+        def done(result):
+            apk_path, resolved_pkg = result
+            if not any(item["package"] == resolved_pkg and item["path"] == apk_path for item in self.sd_apks):
+                self.sd_apks.append({"path": apk_path, "package": resolved_pkg, "mandatory": False})
+                self.apk_list.insert("end", f"{apk_path.name}  [{resolved_pkg}]  optional")
+            messagebox.showinfo("OK", self._t("sd_pack_added", name=display_name, path=apk_path))
+
+        self.run_task("sd_prep", f"{display_name} ({repo})", fn, done)
 
     def do_build_sd(self) -> None:
         target = self.sd_target.get().strip()

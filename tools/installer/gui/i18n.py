@@ -435,6 +435,13 @@ STRINGS: dict[str, dict[str, str]] = {
             "Click below to download the unmodified official APK straight from upstream and add it to this SD bundle."
         ),
         "sd_btn_collabora": "Download & Add Collabora Office (Official F-Droid Repo)",
+        "sd_btn_rtranslator": "Download & Add RTranslator (GitHub)",
+        "sd_btn_offline_translator": "Download & Add offline-translator (GitHub)",
+        "sd_pack_added": (
+            "{name} downloaded and added to your bundle list:\n{path}\n\n"
+            "Click 'Build Bundle' to write vaultos_bundle.zip to your SD card."
+        ),
+        "sd_packs_model_note": "Note: Translation models (Meta NLLB-200 CC-BY-NC-4.0 / PaddleOCR / LLM weights) are downloaded separately by the user.",
         "sd_collabora_done": (
             "Collabora Office downloaded, SHA-256 verified, and added to your bundle list:\n{path}\n\n"
             "Click 'Build Bundle' to write vaultos_bundle.zip to your SD card."
@@ -824,6 +831,13 @@ STRINGS: dict[str, dict[str, str]] = {
             "Hier kannst du die unveränderte offizielle APK direkt beim Hersteller laden und ins SD-Bundle aufnehmen."
         ),
         "sd_btn_collabora": "Collabora Office laden & hinzufügen (Offizielles F-Droid-Repo)",
+        "sd_btn_rtranslator": "RTranslator laden & hinzufügen (GitHub)",
+        "sd_btn_offline_translator": "offline-translator laden & hinzufügen (GitHub)",
+        "sd_pack_added": (
+            "{name} heruntergeladen und zur Bundle-Liste hinzugefügt:\n{path}\n\n"
+            "Klicke 'Bundle erstellen', um vaultos_bundle.zip auf die SD-Karte zu schreiben."
+        ),
+        "sd_packs_model_note": "Hinweis: Übersetzungsmodelle (Meta NLLB-200 CC-BY-NC-4.0 / PaddleOCR / LLM-Weights) lädt der Nutzer separat herunter.",
         "sd_collabora_done": (
             "Collabora Office heruntergeladen, per SHA-256 geprüft und zur Bundle-Liste hinzugefügt:\n{path}\n\n"
             "Klicke 'Bundle erstellen', um vaultos_bundle.zip auf die SD-Karte zu schreiben."

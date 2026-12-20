@@ -77,6 +77,74 @@ def download_collabora_fdroid_apk(dest_dir: Path, log, progress) -> tuple[Path, 
     return target, meta["package"]
 
 
+def resolve_github_release_apk(
+    repo: str,
+    package: str,
+    prefer_substrings: tuple[str, ...] = ("arm64", "universal"),
+) -> dict:
+    """Resolve the latest APK asset from a GitHub repository's releases (including prereleases fallback)."""
+    for endpoint in (f"https://api.github.com/repos/{repo}/releases/latest", f"https://api.github.com/repos/{repo}/releases"):
+        req = urllib.request.Request(
+            endpoint,
+            headers={"User-Agent": "VaultOs-GUI-Installer", "Accept": "application/vnd.github+json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404 and endpoint.endswith("/latest"):
+                continue
+            raise
+        releases = [payload] if isinstance(payload, dict) else list(payload)
+        for rel in releases:
+            apks = [a for a in rel.get("assets", []) if str(a.get("name", "")).lower().endswith(".apk")]
+            if not apks:
+                continue
+            chosen = None
+            for sub in prefer_substrings:
+                matches = [a for a in apks if sub.lower() in str(a.get("name", "")).lower()]
+                if matches:
+                    chosen = matches[0]
+                    break
+            if chosen is None:
+                chosen = apks[0]
+            return {
+                "repo": repo,
+                "package": package,
+                "tag": str(rel.get("tag_name", "?")),
+                "apk_name": str(chosen["name"]),
+                "url": str(chosen["browser_download_url"]),
+                "size": int(chosen.get("size", 0)),
+            }
+    raise RuntimeError(f"No APK asset found in GitHub releases for '{repo}'.")
+
+
+def download_github_release_apk(
+    repo: str,
+    package: str,
+    prefer_substrings: tuple[str, ...],
+    dest_dir: Path,
+    log,
+    progress,
+) -> tuple[Path, str]:
+    """Download an official upstream APK from GitHub Releases into dest_dir."""
+    from . import device_ops as ops
+
+    meta = resolve_github_release_apk(repo, package, prefer_substrings)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    target = dest_dir / meta["apk_name"]
+    log(
+        f"{repo} {meta['tag']} ({meta['size'] / (1024 * 1024):.1f} MB) -> {meta['url']}"
+    )
+    if target.exists() and meta["size"] > 0 and target.stat().st_size == meta["size"]:
+        log(f"Cached APK ready: {target.name} (SHA-256 {sha256_file(target)[:16]}...)")
+        progress(1.0, target.name)
+        return target, meta["package"]
+    ops.download_file(meta["url"], target, log, progress)
+    log(f"SHA-256 of {target.name}: {sha256_file(target)}")
+    return target, meta["package"]
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
