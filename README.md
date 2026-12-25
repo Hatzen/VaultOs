@@ -1,5 +1,6 @@
 <p align="center">
-  <h1 align="center">VaultOs</h1>
+  <h1 align="center">VAU7OS</h1>
+  <p align="center"><sub>(formerly VaultOS)</sub></p>
   <p align="center"><strong>The Sovereign, Air-Gapped, Privacy-First Mobile Operating System</strong></p>
   <p align="center">Built for the <strong>SHIFTphone 8</strong> (QCM6490 / <code>otter</code>) on <strong>Android 16 / LineageOS 23.2</strong></p>
 </p>
@@ -8,7 +9,7 @@
 
 ## 🛡️ Mission & Philosophy
 
-Modern smartphones are built on continuous data extraction, opaque telemetry, remote killswitches, and mandatory cloud dependencies. **VaultOs** re-architects the mobile computing paradigm around absolute digital sovereignty:
+Modern smartphones are built on continuous data extraction, opaque telemetry, remote killswitches, and mandatory cloud dependencies. **VAU7OS** re-architects the mobile computing paradigm around absolute digital sovereignty:
 
 * **Zero Mandatory Connectivity**: The OS boots and functions 100% offline. No cloud accounts, no SIM activation traps, no telemetry pings.
 * **Hardware Repairability & Trust**: Developed natively for the modular, ethically manufactured, repairable **SHIFTphone 8** (`otter`).
@@ -34,7 +35,7 @@ Modern smartphones are built on continuous data extraction, opaque telemetry, re
 
 ## 🏛️ Repository Architecture
 
-VaultOs is built on a clean, modular repository layout:
+VAU7OS is built on a clean, modular repository layout:
 
 ```
 VaultOs Platform
@@ -48,15 +49,15 @@ VaultOs Platform
 > [!IMPORTANT]
 > **Release Gate Policy — Mandatory SHIFTphone 8 Hardware Test**
 >
-> **Every VaultOs release MUST be flashed and hardware-verified on a physical SHIFTphone 8 (`otter`) before publishing on GitHub Releases** (boot sanity, `KernelSU-Next` root verification, `copy_assets`/Kiwix provisioning, `CustomOtterControl` checks, and final `WITH_USB_DEBUG=false` USB air-gap verification). See the full checklist in `vaultos-concept/guides/release-checklist.md`.
+> **Every VAU7OS release MUST be flashed and hardware-verified on a physical SHIFTphone 8 (`otter`) before publishing on GitHub Releases** (boot sanity, `KernelSU-Next` root verification, `copy_assets`/Kiwix provisioning, `CustomOtterControl` checks, and final `WITH_USB_DEBUG=false` USB air-gap verification). See the full checklist in `vaultos-concept/guides/release-checklist.md`.
 
 ---
 
-## ⚡ Flashing VaultOs
+## ⚡ Flashing VAU7OS
 
 ### Option A0: Graphical Installer (Recommended for most users)
 
-A standalone, **English-first** GUI (with an optional `EN | DE` switcher, Python + tkinter only, nothing to install) walks you through 1-click Platform-Tools download, VaultOs download, unlock, Production/Developer install, optional 7-point gated lock, and post-install steps. Every step shows exactly what *you* do on the phone and keeps a per-step log you can copy or export. It also includes a ShiftOS-L revert wizard (`erase avb_custom_key` + anti-rollback check), an SD-card provisioning bundle builder for `CustomOtterControl`, and a bilingual wiki & glossary.
+A standalone, **English-first** GUI (with an optional `EN | DE` switcher, Python + tkinter only, nothing to install) walks you through 1-click Platform-Tools download, VAU7OS download, unlock, Production/Developer install, optional 7-point gated lock, and post-install steps. Every step shows exactly what *you* do on the phone and keeps a per-step log you can copy or export. It also includes a ShiftOS-L revert wizard (`erase avb_custom_key` + anti-rollback check), an SD-card provisioning bundle builder for `CustomOtterControl`, and a bilingual wiki & glossary.
 
 ```bash
 # Windows: double-click tools/installer/launch_vaultos_gui.bat
@@ -65,11 +66,11 @@ python tools/installer/vaultos_gui.py
 ```
 
 > [!NOTE]
-> The ShiftOS-L restore flow in the GUI has not yet been tested on real hardware. The VaultOs install, unlock and lock flows reuse the same steps that were verified on a SHIFTphone 8.
+> The ShiftOS-L restore flow in the GUI has not yet been tested on real hardware. The VAU7OS install, unlock and lock flows reuse the same steps that were verified on a SHIFTphone 8.
 
 ### Option A: Automated Standalone Installer (CLI)
 
-VaultOs includes a zero-dependency, cross-platform CLI installer for Linux, macOS, and Windows that handles downloads, cryptographic SHA-256 validation, OTA-vs-image AVB consistency verification, multi-device `-s` targeting, optional pre-install unlock gating (`get_unlock_ability == 1`), and guided Recovery USB sideloading automatically:
+VAU7OS includes a zero-dependency, cross-platform CLI installer for Linux, macOS, and Windows that handles downloads, cryptographic SHA-256 validation, OTA-vs-image AVB consistency verification, multi-device `-s` targeting, optional pre-install unlock gating (`get_unlock_ability == 1`), and guided Recovery USB sideloading automatically:
 
 ```bash
 # 1. Clone repository
@@ -138,7 +139,7 @@ python tools/installer/vaultos_installer.py
 
 ## 🔨 Building from Source
 
-To build VaultOs from source on Linux (Ubuntu 22.04+ ARM64/x86_64):
+To build VAU7OS from source on Linux (Ubuntu 22.04+ ARM64/x86_64):
 
 ```bash
 # 1. Initialize repo with LineageOS 23.2 base
@@ -160,7 +161,7 @@ m bacon -j$(nproc)
 
 ### ⚡ Built-in Root & KernelSU Toggle Flag
 
-VaultOs includes native, out-of-the-box root powered by **KernelSU-Next** with zero post-flash steps, Magisk patching, or custom recovery workflows. Root is fully toggleable at compile time via the `WITH_KSU` flag:
+VAU7OS includes native, out-of-the-box root powered by **KernelSU-Next** with zero post-flash steps, Magisk patching, or custom recovery workflows. Root is fully toggleable at compile time via the `WITH_KSU` flag:
 
 * **Build with Root (Default)**:
   Compiles the `KernelSU-Next` driver into the kernel via non-GKI manual hooks (`CONFIG_KSU_MANUAL_HOOK=y`) and pre-installs the presigned KernelSU Manager app in `/product/app/KernelSU`:
@@ -176,7 +177,7 @@ VaultOs includes native, out-of-the-box root powered by **KernelSU-Next** with z
 
 ### 🔒 Hardware Air-Gap & USB Debug Toggle (`WITH_USB_DEBUG`)
 
-Production VaultOs builds enforce a hardware-level air-gap in the kernel and DeviceTree by disabling the primary USB controller (`dwc3@a600000`), Wi-Fi (`icnss2`), and cellular baseband (`pil_modem`). For device bring-up, logcat capture, and debugging, you can compile developer `boot.img` / `vendor_boot.img` images with USB data enabled:
+Production VAU7OS builds enforce a hardware-level air-gap in the kernel and DeviceTree by disabling the primary USB controller (`dwc3@a600000`), Wi-Fi (`icnss2`), and cellular baseband (`pil_modem`). For device bring-up, logcat capture, and debugging, you can compile developer `boot.img` / `vendor_boot.img` images with USB data enabled:
 
 * **Air-Gapped Production Build (Default)**:
   ```bash
@@ -225,13 +226,13 @@ Local workstation paths, SSH hosts, and optional publishing tokens are kept stri
      ```bash
      ./tools/pipeline/update_prebuilt_apps.sh
      ```
-4. **Open full multi-repository IDE view**: Open `VaultOs.code-workspace` via **File -> Open Workspace from File...** to view all 9 VaultOs repositories in Git Source Control.
+4. **Open full multi-repository IDE view**: Open `VaultOs.code-workspace` via **File -> Open Workspace from File...** to view all 9 VAU7OS repositories in Git Source Control.
 
 ---
 
 ## 📜 License & Compliance
 
-VaultOs open-source components are licensed under the [Apache License, Version 2.0](LICENSE).  
+VAU7OS open-source components are licensed under the [Apache License, Version 2.0](LICENSE).  
 The Linux kernel is licensed under [GNU GPL v2](https://www.gnu.org/licenses/gpl-2.0.html).  
 LineageOS components remain under their respective upstream licenses.
 

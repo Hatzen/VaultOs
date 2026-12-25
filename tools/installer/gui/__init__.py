@@ -1,1 +1,1 @@
-"""VaultOs standalone GUI installer package (stdlib only)."""
+"""VAU7OS standalone GUI installer package (stdlib only)."""

@@ -20,7 +20,7 @@ COLLABORA_PACKAGE = "com.collabora.libreoffice"
 
 def resolve_collabora_fdroid_apk(arch: str = "arm64-v8a") -> dict:
     """Resolve the latest stable Collabora Office APK metadata from Collabora's official F-Droid repo."""
-    req = urllib.request.Request(COLLABORA_FDROID_INDEX_URL, headers={"User-Agent": "VaultOs-GUI-Installer"})
+    req = urllib.request.Request(COLLABORA_FDROID_INDEX_URL, headers={"User-Agent": "VAU7OS-GUI-Installer"})
     with urllib.request.urlopen(req, timeout=25) as resp:
         data = resp.read()
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
@@ -86,7 +86,7 @@ def resolve_github_release_apk(
     for endpoint in (f"https://api.github.com/repos/{repo}/releases/latest", f"https://api.github.com/repos/{repo}/releases"):
         req = urllib.request.Request(
             endpoint,
-            headers={"User-Agent": "VaultOs-GUI-Installer", "Accept": "application/vnd.github+json"},
+            headers={"User-Agent": "VAU7OS-GUI-Installer", "Accept": "application/vnd.github+json"},
         )
         try:
             with urllib.request.urlopen(req, timeout=25) as resp:
@@ -249,9 +249,9 @@ def build_sd_provisioning_bundle(
     (target_dir / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
 
     (target_dir / "README_CUSTOMOTTER_IMPORT.txt").write_text(
-        "VaultOs Provisioning-Bundle\n"
+        "VAU7OS Provisioning-Bundle\n"
         "===========================\n"
-        "1. SD-Karte (oder Ordner) in das SHIFTphone 8 mit VaultOs einlegen.\n"
+        "1. SD-Karte (oder Ordner) in das SHIFTphone 8 mit VAU7OS einlegen.\n"
         "2. CustomOtterControl oeffnen -> SD-Karten-Import / Provisioning waehlen.\n"
         "3. vaultos_bundle.zip auswaehlen. Die App prueft jede Datei gegen die SHA-256-Summen\n"
         "   in manifest.json, bevor Apps installiert oder Dateien kopiert werden.\n"

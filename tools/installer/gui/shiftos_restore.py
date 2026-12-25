@@ -60,7 +60,7 @@ def parse_builds(html: str) -> list[ShiftOsBuild]:
 
 
 def fetch_shiftos_builds(url: str = SHIFTOS_URL) -> list[ShiftOsBuild]:
-    req = urllib.request.Request(url, headers={"User-Agent": "VaultOs-GUI-Installer"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VAU7OS-GUI-Installer"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         html = resp.read().decode("utf-8", errors="replace")
     return parse_builds(html)

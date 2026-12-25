@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VaultOs standalone GUI installer entry point (no installation of the tool itself required).
+"""VAU7OS standalone GUI installer entry point (no installation of the tool itself required).
 
 Run:  python vaultos_gui.py      (Windows / Linux, Python 3.8+ with tkinter)
 """

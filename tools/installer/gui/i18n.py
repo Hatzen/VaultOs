@@ -41,30 +41,30 @@ def save_lang(lang: str) -> None:
 
 STEP_LABELS: dict[str, dict[str, str]] = {
     "en": {
-        "download": "Download VaultOs",
+        "download": "Download VAU7OS",
         "step1_prep": "Step 1: Setup & Drivers",
         "step2_unlock": "Step 2: Unlock Bootloader",
-        "step3_install": "Step 3: Install & Test VaultOs",
+        "step3_install": "Step 3: Install & Test VAU7OS",
         "step4_lock": "Step 4: Lock Bootloader",
         "step5_done": "Step 5: Done & Next Steps",
-        "shiftos_restore": "Uninstall VaultOs (Optional)",
+        "shiftos_restore": "Uninstall VAU7OS (Optional)",
         "sd_prep": "Prepare SD Card",
     },
     "de": {
-        "download": "VaultOs herunterladen",
+        "download": "VAU7OS herunterladen",
         "step1_prep": "Schritt 1: Vorbereitung & Treiber",
         "step2_unlock": "Schritt 2: Bootloader entsperren",
-        "step3_install": "Schritt 3: VaultOs installieren & testen",
+        "step3_install": "Schritt 3: VAU7OS installieren & testen",
         "step4_lock": "Schritt 4: Bootloader sperren",
         "step5_done": "Schritt 5: Fertig & Nächste Schritte",
-        "shiftos_restore": "VaultOs deinstallieren (Optional)",
+        "shiftos_restore": "VAU7OS deinstallieren (Optional)",
         "sd_prep": "SD-Karte vorbereiten",
     },
 }
 
 STRINGS: dict[str, dict[str, str]] = {
     "en": {
-        "app_title": "VaultOs Installer — SHIFTphone 8",
+        "app_title": "VAU7OS Installer — SHIFTphone 8",
         "all_logs": "All Logs",
         "check_device": "Check Device",
         "ready": "Ready",
@@ -73,10 +73,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "unlocked_word": "unlocked",
         "locked_word": "locked",
         "lang_label": "Language:",
-        "sec_download": "1  Download VaultOs",
-        "sec_install": "2  Install VaultOs",
+        "sec_download": "1  Download VAU7OS",
+        "sec_install": "2  Install VAU7OS",
         "sec_sd": "3  Prepare SD Card",
-        "sec_shiftos": "Uninstall VaultOs (Optional)",
+        "sec_shiftos": "Uninstall VAU7OS (Optional)",
         "sec_wiki": "Wiki & Glossary",
         "wiz_1": "1  Setup",
         "wiz_2": "2  Unlock",
@@ -106,13 +106,13 @@ STRINGS: dict[str, dict[str, str]] = {
         "not_sp8_title": "WARNING: Not a SHIFTphone 8!",
         "not_sp8_body": (
             "The connected device reports '{product}', expected 'otter' (SHIFTphone 8).\n\n"
-            "VaultOs images are built ONLY for the SHIFTphone 8. Flashing them to another phone "
+            "VAU7OS images are built ONLY for the SHIFTphone 8. Flashing them to another phone "
             "can permanently brick it.\n\nContinue anyway at your own risk?"
         ),
         # Download section
-        "dl_title": "Download VaultOs Release",
+        "dl_title": "Download VAU7OS Release",
         "dl_intro": (
-            "Downloads the latest VaultOs release from GitHub (Hatzen/VaultOs), including all images, "
+            "Downloads the latest VAU7OS release from GitHub (Hatzen/VaultOs), including all images, "
             "the custom AVB key, release flags, and SHA-256 checksums. Every file is cryptographically verified."
         ),
         "dl_dest": "Target folder:",
@@ -155,7 +155,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # Step 2
         "s2_title": "Step 2 of 5: Unlock Bootloader",
         "s2_intro": (
-            "The bootloader normally only starts factory-signed software. To install VaultOs, "
+            "The bootloader normally only starts factory-signed software. To install VAU7OS, "
             "it must be unlocked first."
         ),
         "s2_risk_title": "WHY & RISKS",
@@ -182,9 +182,9 @@ STRINGS: dict[str, dict[str, str]] = {
             "and click 'Check Unlock Status'."
         ),
         # Step 3
-        "s3_title": "Step 3 of 5: Install & Test VaultOs",
+        "s3_title": "Step 3 of 5: Install & Test VAU7OS",
         "s3_intro": (
-            "VaultOs is sent via ADB sideload to Recovery and written to the inactive A/B slot. "
+            "VAU7OS is sent via ADB sideload to Recovery and written to the inactive A/B slot. "
             "While unlocked, your other slot remains available as a fallback."
         ),
         "s3_mode_card": "Installation Mode",
@@ -206,7 +206,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_a_tool_1": "Confirms bootloader is unlocked and flashes USB-debug boot/vendor_boot + dtbo + AVB key to current slot.",
         "s3_a_tool_2": "Reboots the phone into Recovery.",
         "s3_a_btn": "Prepare Recovery",
-        "s3_b_title": "3b  Sideload VaultOs OTA",
+        "s3_b_title": "3b  Sideload VAU7OS OTA",
         "s3_b_tool_1": "Waits for Recovery sideload mode and streams vaultos_otter-ota.zip (~5–8 min).",
         "s3_b_btn": "Start Sideload",
         "s3_c_title": "3c  First Boot & Verification Checklist",
@@ -218,19 +218,19 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_ram_btn": "Run RAM-Boot Test",
         "s3_d_title": "3d  Sync Both A/B Slots (Recommended Before Locking)",
         "s3_d_desc": (
-            "After 3a–3c, the new VaultOs is on one slot while the other still holds temporary USB-debug boot images. "
+            "After 3a–3c, the new VAU7OS is on one slot while the other still holds temporary USB-debug boot images. "
             "Before locking (Production mode only):\n"
-            "1. Reboot to Bootloader, repeat 3a & 3b once more to install VaultOs onto the second slot.\n"
+            "1. Reboot to Bootloader, repeat 3a & 3b once more to install VAU7OS onto the second slot.\n"
             "2. Back in Bootloader, click 'Restore Production Boot' below so BOTH slots carry identical AVB-signed production images."
         ),
         "s3_restore_btn": "Restore Production Boot",
         "s3_debug_boot_btn": "Flash Developer USB-Debug Boot (Unlocked Only)",
         "s3_rec_msg": "Phone is rebooting into Recovery. Select 'Apply update' -> 'Apply from ADB', then click 'Start Sideload'.",
         "s3_sideload_msg": "Transfer complete. Select 'Reboot system now' (or 'Advanced' -> 'Reboot to bootloader' for 2-slot sync).",
-        "s3_ram_msg": "Kernel booted from RAM. Confirm VaultOs reaches the home screen.",
+        "s3_ram_msg": "Kernel booted from RAM. Confirm VAU7OS reaches the home screen.",
         "s3_restore_warn_title": "Slot Sync Incomplete?",
         "s3_restore_warn_body": (
-            "VaultOs was sideloaded fewer than 2 times in this session. Restoring production boot on a slot "
+            "VAU7OS was sideloaded fewer than 2 times in this session. Restoring production boot on a slot "
             "that doesn't match its vbmeta can cause dm-verity errors when locked. Continue anyway?"
         ),
         "s3_restore_done": "Production boot & vendor_boot restored on the target slot.",
@@ -238,7 +238,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # Step 4
         "s4_title": "Step 4 of 5: Lock Bootloader (Production Only, Optional)",
         "s4_intro": (
-            "A locked bootloader only boots software signed with your VaultOs AVB key — protecting against "
+            "A locked bootloader only boots software signed with your VAU7OS AVB key — protecting against "
             "physical tampering. This step is optional; you may keep the bootloader unlocked."
         ),
         "s4_debug_blocked": (
@@ -251,7 +251,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "the Lock button when ALL 7 safety gates pass (including get_unlock_ability == 1, OTA payload parity, "
             "and anti-rollback checks) and runs 'fastboot -w' first to avoid 'init_user0_failed'."
         ),
-        "s4_chk_1": "VaultOs booted cleanly while unlocked and CustomOtterControl reports 0 blockers.",
+        "s4_chk_1": "VAU7OS booted cleanly while unlocked and CustomOtterControl reports 0 blockers.",
         "s4_chk_2": "Both A/B slots are synced with identical Production v2.0 images (Step 3d).",
         "s4_chk_3": "'OEM unlocking' is still turned ON in Developer Options.",
         "s4_chk_4": "After clicking Lock: choose 'Lock the bootloader' on the phone (Volume + Power).",
@@ -280,13 +280,13 @@ STRINGS: dict[str, dict[str, str]] = {
             "If Recovery displays 'init_user0_failed', select 'Factory data reset' and reboot."
         ),
         # Step 5
-        "s5_title": "Congratulations — VaultOs Is Ready!",
+        "s5_title": "Congratulations — VAU7OS Is Ready!",
         "s5_intro": "Once your SHIFTphone 8 reaches the home screen cleanly, installation is complete.",
         "s5_apps_title": "Pre-Installed Apps",
         "s5_next_title": "Recommended Next Steps",
         "s5_open_wiki": "Open Wiki & Glossary",
         "s5_open_sd": "Prepare SD Card",
-        # Uninstall VaultOs (Optional) 4-step wizard
+        # Uninstall VAU7OS (Optional) 4-step wizard
         "un_1": "1  Choose ROM",
         "un_2": "2  Unlock & Key",
         "un_3": "3  Flash ROM",
@@ -298,10 +298,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "Button colors:  Teal = main action   •   Slate = utility / next   •   "
             "Amber = caution (erase AVB key)   •   Red = destructive (wipe / lock)"
         ),
-        "sh_title": "Uninstall VaultOs (Optional)",
+        "sh_title": "Uninstall VAU7OS (Optional)",
         "sh_intro": (
-            "Replace VaultOs with official ShiftOS-L (easiest & recommended) or any other compatible "
-            "SHIFTphone 8 ('otter') ROM ZIP. Always erase VaultOs's custom AVB key before booting or re-locking Stock ShiftOS."
+            "Replace VAU7OS with official ShiftOS-L (easiest & recommended) or any other compatible "
+            "SHIFTphone 8 ('otter') ROM ZIP. Always erase VAU7OS's custom AVB key before booting or re-locking Stock ShiftOS."
         ),
         "un_s1_title": "Step 1 of 4: Choose Target ROM",
         "un_s1_intro": (
@@ -323,9 +323,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s1_dl_ok": "downloaded and ready",
         "un_s1_dl_no": "not downloaded yet",
         "un_s1_pick_title": "Select ROM ZIP for SHIFTphone 8 (otter)",
-        "un_s2_title": "Step 2 of 4: Unlock Bootloader & Erase VaultOs AVB Key",
+        "un_s2_title": "Step 2 of 4: Unlock Bootloader & Erase VAU7OS AVB Key",
         "un_s2_intro": (
-            "To replace VaultOs, the bootloader must be unlocked and the enrolled VaultOs AVB key must be erased "
+            "To replace VAU7OS, the bootloader must be unlocked and the enrolled VAU7OS AVB key must be erased "
             "so the new OS (or Stock ShiftOS) can boot and optionally re-lock cleanly."
         ),
         "un_s2_chk_1": "If bootloader is locked: 'OEM unlocking' is turned ON in Android Developer Options.",
@@ -333,15 +333,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s2_chk_3": "Phone is connected via a USB data cable in Fastboot mode (Power + Volume Up).",
         "un_s2_tool_1": "2a checks model ('otter') and current bootloader lock state.",
         "un_s2_tool_2": "2b triggers 'fastboot flashing unlock' if locked (confirm on phone with Volume + Power).",
-        "un_s2_tool_3": "2c erases VaultOs's enrolled avb_custom_key partition slot (safe while unlocked).",
+        "un_s2_tool_3": "2c erases VAU7OS's enrolled avb_custom_key partition slot (safe while unlocked).",
         "un_s2_btn_check": "2a  Check Device State",
         "un_s2_btn_unlock": "2b  Unlock Bootloader",
-        "un_s2_btn_erase_key": "2c  Erase VaultOs AVB Key",
-        "un_s2_already_unlocked": "Bootloader is already unlocked. Continue with '2c  Erase VaultOs AVB Key'.",
+        "un_s2_btn_erase_key": "2c  Erase VAU7OS AVB Key",
+        "un_s2_already_unlocked": "Bootloader is already unlocked. Continue with '2c  Erase VAU7OS AVB Key'.",
         "un_s2_check_result": "Device: {summary}",
         "un_s3_title": "Step 3 of 4: Flash Selected ROM via Recovery",
         "un_s3_intro": (
-            "Prepares Recovery with temporary USB-debug boot images (from your VaultOs download folder) so your PC "
+            "Prepares Recovery with temporary USB-debug boot images (from your VAU7OS download folder) so your PC "
             "can send the selected ROM ZIP over ADB sideload."
         ),
         "un_s3_custom_warn": (
@@ -355,7 +355,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s3_b_btn": "3b  Sideload ROM",
         "un_s3_b_tool": "Streams the selected ROM ZIP into Recovery via ADB sideload (~5–8 min).",
         "un_s3_b_chk_1": "In Recovery, tap 'Apply update' -> 'Apply from ADB'.",
-        "un_s3_b_chk_2": "If Recovery shows 'Signature verification failed', tap 'Yes / Install anyway' (expected when leaving VaultOs).",
+        "un_s3_b_chk_2": "If Recovery shows 'Signature verification failed', tap 'Yes / Install anyway' (expected when leaving VAU7OS).",
         "un_s3_b_chk_3": "After transfer completes, tap 'Factory reset' -> 'Format data / factory reset'.",
         "un_s3_b_chk_4": "Tap 'Reboot system now' and confirm the new OS reaches the home screen cleanly.",
         "un_s3_rec_msg": "Phone is rebooting into Recovery. Select 'Apply update' -> 'Apply from ADB', then click '3b  Sideload ROM'.",
@@ -380,21 +380,21 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s4_chk_2": "'OEM unlocking' is turned ON in Android Developer Options.",
         "un_s4_chk_3": "I understand all user data will be erased again when locking.",
         "un_s4_need_checks": "Please check all three confirmation boxes before re-locking.",
-        "sh_screen_title": "Expected Recovery Warning When Leaving VaultOs",
+        "sh_screen_title": "Expected Recovery Warning When Leaving VAU7OS",
         "sh_screen_desc": (
-            "When sideloading ShiftOS-L or another ROM inside VaultOs/Lineage Recovery, you will likely see "
-            "'Signature verification failed'. This is expected because Recovery checks for the VaultOs OTA key — "
+            "When sideloading ShiftOS-L or another ROM inside VAU7OS/Lineage Recovery, you will likely see "
+            "'Signature verification failed'. This is expected because Recovery checks for the VAU7OS OTA key — "
             "tap 'Yes / Install anyway' (only for trusted SHIFTphone 8 ROMs such as downloads.shiftphones.com)."
         ),
         "sh_btn_fetch": "1a  Load ShiftOS Builds",
         "sh_btn_dl": "1b  Download Selected",
         "sh_btn_wipe": "4a  Factory Reset (fastboot -w)",
-        "sh_btn_erase_key": "2c  Erase VaultOs AVB Key",
+        "sh_btn_erase_key": "2c  Erase VAU7OS AVB Key",
         "sh_btn_prep": "3a  Prep Recovery",
         "sh_btn_sideload": "3b  Sideload ROM",
         "sh_btn_relock": "4b  Re-Lock Stock Bootloader",
-        "sh_erase_confirm": "Erase the enrolled VaultOs avb_custom_key (required before re-locking on Stock ShiftOS)?",
-        "sh_erase_done": "VaultOs avb_custom_key erased. You can now proceed to Step 3 (Flash ROM).",
+        "sh_erase_confirm": "Erase the enrolled VAU7OS avb_custom_key (required before re-locking on Stock ShiftOS)?",
+        "sh_erase_done": "VAU7OS avb_custom_key erased. You can now proceed to Step 3 (Flash ROM).",
         "sh_wipe_confirm": "ALL user data on the phone will be erased. Continue?",
         "sh_wipe_done": "User data and metadata erased.",
         "sh_relock_confirm": (
@@ -450,9 +450,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiki_tab_overview": "Overview",
         "wiki_tab_glossary": "Glossary",
         "wiki_tab_post": "After Install",
-        "wiki_what_title": "What is VaultOs?",
+        "wiki_what_title": "What is VAU7OS?",
         "wiki_what_desc": (
-            "VaultOs is a privacy-first, hardware-air-gapped Android OS for the SHIFTphone 8 (LineageOS base). "
+            "VAU7OS is a privacy-first, hardware-air-gapped Android OS for the SHIFTphone 8 (LineageOS base). "
             "USB data, Wi-Fi, and cellular modem are disabled at the kernel DTB level, root is managed by "
             "KernelSU-Next, and AVB 2.0 verifies the OS using your custom key. Bluetooth and NFC remain active."
         ),
@@ -460,7 +460,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiki_steps_list": (
             "1. Setup & Drivers: install/check adb & fastboot, USB driver, and phone settings.\n"
             "2. Unlock Bootloader: opens bootloader for installation (erases all data).\n"
-            "3. Install & Test: sideload VaultOs into Recovery, verify boot, sync both A/B slots.\n"
+            "3. Install & Test: sideload VAU7OS into Recovery, verify boot, sync both A/B slots.\n"
             "4. Lock Bootloader (optional): verify 7 safety gates, wipe /metadata, enable Yellow Verified Boot.\n"
             "5. Done: set up apps, KernelSU root permissions, offline backups, and SD-card updates."
         ),
@@ -468,7 +468,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiki_search": "Search:",
     },
     "de": {
-        "app_title": "VaultOs Installer — SHIFTphone 8",
+        "app_title": "VAU7OS Installer — SHIFTphone 8",
         "all_logs": "Alle Logs",
         "check_device": "Gerät prüfen",
         "ready": "Bereit",
@@ -477,10 +477,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "unlocked_word": "entsperrt",
         "locked_word": "gesperrt",
         "lang_label": "Sprache:",
-        "sec_download": "1  VaultOs herunterladen",
-        "sec_install": "2  VaultOs installieren",
+        "sec_download": "1  VAU7OS herunterladen",
+        "sec_install": "2  VAU7OS installieren",
         "sec_sd": "3  SD-Karte vorbereiten",
-        "sec_shiftos": "VaultOs deinstallieren (Optional)",
+        "sec_shiftos": "VAU7OS deinstallieren (Optional)",
         "sec_wiki": "Wiki & Glossar",
         "wiz_1": "1  Vorbereitung",
         "wiz_2": "2  Entsperren",
@@ -510,12 +510,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "not_sp8_title": "ACHTUNG: Kein SHIFTphone 8!",
         "not_sp8_body": (
             "Das angeschlossene Gerät meldet '{product}', erwartet wird 'otter' (SHIFTphone 8).\n\n"
-            "VaultOs-Images sind NUR für das SHIFTphone 8 gebaut. Auf anderen Geräten droht ein Hard-Brick.\n\n"
+            "VAU7OS-Images sind NUR für das SHIFTphone 8 gebaut. Auf anderen Geräten droht ein Hard-Brick.\n\n"
             "Trotzdem auf eigene Gefahr fortfahren?"
         ),
-        "dl_title": "VaultOs-Release herunterladen",
+        "dl_title": "VAU7OS-Release herunterladen",
         "dl_intro": (
-            "Lädt die neueste VaultOs-Version von GitHub (Hatzen/VaultOs) inklusive aller Images, "
+            "Lädt die neueste VAU7OS-Version von GitHub (Hatzen/VaultOs) inklusive aller Images, "
             "eigenem AVB-Schlüssel, Release-Flags und SHA-256-Prüfsummen."
         ),
         "dl_dest": "Zielordner:",
@@ -556,7 +556,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s1_btn_check": "Gerät & Werkzeuge prüfen",
         "s2_title": "Schritt 2 von 5: Bootloader entsperren",
         "s2_intro": (
-            "Der Bootloader startet normalerweise nur Hersteller-Software. Zum Installieren von VaultOs "
+            "Der Bootloader startet normalerweise nur Hersteller-Software. Zum Installieren von VAU7OS "
             "muss er einmal entsperrt werden."
         ),
         "s2_risk_title": "WARUM & RISIKEN",
@@ -582,9 +582,9 @@ STRINGS: dict[str, dict[str, str]] = {
             "Falls das Handy danach Android startet, boote erneut in den Bootloader (Power + Lauter) "
             "und klicke 'Status prüfen'."
         ),
-        "s3_title": "Schritt 3 von 5: VaultOs installieren & testen",
+        "s3_title": "Schritt 3 von 5: VAU7OS installieren & testen",
         "s3_intro": (
-            "VaultOs wird per ADB-Sideload in die Recovery übertragen und im inaktiven A/B-Slot installiert. "
+            "VAU7OS wird per ADB-Sideload in die Recovery übertragen und im inaktiven A/B-Slot installiert. "
             "Dein bisheriges System bleibt im anderen Slot als Rückfall erhalten, solange der Bootloader offen ist."
         ),
         "s3_mode_card": "Installationsmodus",
@@ -606,7 +606,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_a_tool_1": "Prüft entsperrten Bootloader und flasht USB-Debug boot/vendor_boot + dtbo + AVB-Key in den aktuellen Slot.",
         "s3_a_tool_2": "Startet das Handy in die Recovery neu.",
         "s3_a_btn": "Recovery vorbereiten",
-        "s3_b_title": "3b  VaultOs OTA per Sideload übertragen",
+        "s3_b_title": "3b  VAU7OS OTA per Sideload übertragen",
         "s3_b_tool_1": "Wartet auf den Sideload-Modus und überträgt vaultos_otter-ota.zip (~5–8 Min.).",
         "s3_b_btn": "Sideload starten",
         "s3_c_title": "3c  Erster Start & Checkliste",
@@ -618,26 +618,26 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_ram_btn": "RAM-Boot-Test starten",
         "s3_d_title": "3d  Beide A/B-Slots angleichen (empfohlen vor dem Sperren)",
         "s3_d_desc": (
-            "Nach 3a–3c liegt VaultOs nur in einem Slot, der andere trägt noch die temporären USB-Debug-Images. "
+            "Nach 3a–3c liegt VAU7OS nur in einem Slot, der andere trägt noch die temporären USB-Debug-Images. "
             "Vor dem Sperren (nur Produktionsmodus):\n"
             "1. In den Bootloader starten, 3a & 3b noch einmal für den zweiten Slot ausführen.\n"
-            "2. Im Bootloader 'Produktions-Boot wiederherstellen' klicken, damit BEIDE Slots identisches Produktion-VaultOs tragen."
+            "2. Im Bootloader 'Produktions-Boot wiederherstellen' klicken, damit BEIDE Slots identisches Produktion-VAU7OS tragen."
         ),
         "s3_restore_btn": "Produktions-Boot wiederherstellen",
         "s3_debug_boot_btn": "Entwickler USB-Debug-Boot flashen (nur offen)",
         "s3_rec_msg": "Das Handy startet in die Recovery. Wähle 'Apply update' -> 'Apply from ADB' und klicke dann 'Sideload starten'.",
         "s3_sideload_msg": "Übertragung fertig. Wähle 'Reboot system now' (oder 'Advanced' -> 'Reboot to bootloader' für Slot-Sync).",
-        "s3_ram_msg": "Kernel wurde aus dem RAM gestartet. Prüfe am Handy, ob VaultOs bis zum Homescreen hochfährt.",
+        "s3_ram_msg": "Kernel wurde aus dem RAM gestartet. Prüfe am Handy, ob VAU7OS bis zum Homescreen hochfährt.",
         "s3_restore_warn_title": "Slot-Sync unvollständig?",
         "s3_restore_warn_body": (
-            "VaultOs wurde in dieser Sitzung weniger als zweimal per Sideload installiert. "
+            "VAU7OS wurde in dieser Sitzung weniger als zweimal per Sideload installiert. "
             "Stimmt ein Boot-Image nicht mit seinem vbmeta überein, droht beim Sperren ein dm-verity-Fehler. Trotzdem fortfahren?"
         ),
         "s3_restore_done": "Produktions-Boot und vendor_boot im Zielslot wiederhergestellt.",
         "s3_debug_done": "Entwickler USB-Debug-Boot geflasht (Bootloader OFFEN lassen!).",
         "s4_title": "Schritt 4 von 5: Bootloader sperren (nur Produktion, optional)",
         "s4_intro": (
-            "Ein gesperrter Bootloader startet nur Software mit deinem VaultOs-AVB-Schlüssel. "
+            "Ein gesperrter Bootloader startet nur Software mit deinem VAU7OS-AVB-Schlüssel. "
             "Dieser Schritt ist optional — du kannst den Bootloader auch entsperrt lassen."
         ),
         "s4_debug_blocked": (
@@ -650,7 +650,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "ALLE 7 Sicherheitsprüfungen bestehen (u.a. get_unlock_ability == 1, OTA-Parität, Anti-Rollback) "
             "und führt vorher 'fastboot -w' gegen 'init_user0_failed' aus."
         ),
-        "s4_chk_1": "VaultOs lief entsperrt sauber hoch und CustomOtterControl zeigt 0 Blocker.",
+        "s4_chk_1": "VAU7OS lief entsperrt sauber hoch und CustomOtterControl zeigt 0 Blocker.",
         "s4_chk_2": "Beide A/B-Slots sind auf Produktion v2.0 angeglichen (Schritt 3d).",
         "s4_chk_3": "'OEM-Entsperrung' ist in Android weiterhin AN.",
         "s4_chk_4": "Nach dem Klick: Am Handy 'Lock the bootloader' mit Lautstärke + Power bestätigen.",
@@ -678,7 +678,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "Erwarteter gelber Fingerabdruck (SHA-256):\n{fp}\n\n"
             "Falls die Recovery 'init_user0_failed' meldet: 'Factory data reset' wählen."
         ),
-        "s5_title": "Glückwunsch — VaultOs ist bereit!",
+        "s5_title": "Glückwunsch — VAU7OS ist bereit!",
         "s5_intro": "Sobald dein SHIFTphone 8 sauber im Homescreen startet, ist die Installation fertig.",
         "s5_apps_title": "Vorinstallierte Apps",
         "s5_next_title": "Empfohlene nächste Schritte",
@@ -695,10 +695,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "Tastenfarben:  Türkis = Hauptschritt   •   Grau = Hilfsaktion / Weiter   •   "
             "Gelb = Vorsicht (AVB-Key löschen)   •   Rot = Löschend (Wipe / Sperren)"
         ),
-        "sh_title": "VaultOs deinstallieren (Optional)",
+        "sh_title": "VAU7OS deinstallieren (Optional)",
         "sh_intro": (
-            "Ersetzt VaultOs durch das offizielle ShiftOS-L (am einfachsten & empfohlen) oder eine beliebige andere "
-            "kompatible SHIFTphone-8-ROM-ZIP ('otter'). Lösche vor dem Starten oder Re-Lock von Stock ShiftOS immer den VaultOs-AVB-Key."
+            "Ersetzt VAU7OS durch das offizielle ShiftOS-L (am einfachsten & empfohlen) oder eine beliebige andere "
+            "kompatible SHIFTphone-8-ROM-ZIP ('otter'). Lösche vor dem Starten oder Re-Lock von Stock ShiftOS immer den VAU7OS-AVB-Key."
         ),
         "un_s1_title": "Schritt 1 von 4: Ziel-ROM wählen",
         "un_s1_intro": (
@@ -720,9 +720,9 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s1_dl_ok": "heruntergeladen und bereit",
         "un_s1_dl_no": "noch nicht heruntergeladen",
         "un_s1_pick_title": "ROM-ZIP für SHIFTphone 8 (otter) wählen",
-        "un_s2_title": "Schritt 2 von 4: Bootloader entsperren & VaultOs-AVB-Key löschen",
+        "un_s2_title": "Schritt 2 von 4: Bootloader entsperren & VAU7OS-AVB-Key löschen",
         "un_s2_intro": (
-            "Zum Ersetzen von VaultOs muss der Bootloader entsperrt und der hinterlegte VaultOs-AVB-Key gelöscht werden, "
+            "Zum Ersetzen von VAU7OS muss der Bootloader entsperrt und der hinterlegte VAU7OS-AVB-Key gelöscht werden, "
             "damit das neue System (oder Stock ShiftOS) sauber starten und optional wieder gesperrt werden kann."
         ),
         "un_s2_chk_1": "Falls der Bootloader gesperrt ist: 'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
@@ -730,15 +730,15 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s2_chk_3": "Handy ist per USB-Datenkabel im Fastboot-Modus verbunden (Power + Lauter).",
         "un_s2_tool_1": "2a prüft Modell ('otter') und aktuellen Bootloader-Status.",
         "un_s2_tool_2": "2b startet bei Bedarf 'fastboot flashing unlock' (am Handy mit Lautstärke + Power bestätigen).",
-        "un_s2_tool_3": "2c löscht den hinterlegten VaultOs avb_custom_key (im entsperrten Zustand sicher).",
+        "un_s2_tool_3": "2c löscht den hinterlegten VAU7OS avb_custom_key (im entsperrten Zustand sicher).",
         "un_s2_btn_check": "2a  Gerätestatus prüfen",
         "un_s2_btn_unlock": "2b  Bootloader entsperren",
-        "un_s2_btn_erase_key": "2c  VaultOs AVB-Key löschen",
-        "un_s2_already_unlocked": "Bootloader ist bereits entsperrt. Weiter mit '2c  VaultOs AVB-Key löschen'.",
+        "un_s2_btn_erase_key": "2c  VAU7OS AVB-Key löschen",
+        "un_s2_already_unlocked": "Bootloader ist bereits entsperrt. Weiter mit '2c  VAU7OS AVB-Key löschen'.",
         "un_s2_check_result": "Gerät: {summary}",
         "un_s3_title": "Schritt 3 von 4: Gewähltes ROM per Recovery flashen",
         "un_s3_intro": (
-            "Bereitet die Recovery mit temporären USB-Debug-Boot-Images (aus dem VaultOs-Download-Ordner) vor, "
+            "Bereitet die Recovery mit temporären USB-Debug-Boot-Images (aus dem VAU7OS-Download-Ordner) vor, "
             "damit die gewählte ROM-ZIP per ADB-Sideload übertragen werden kann."
         ),
         "un_s3_custom_warn": (
@@ -752,7 +752,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s3_b_btn": "3b  ROM per Sideload",
         "un_s3_b_tool": "Überträgt die gewählte ROM-ZIP per ADB-Sideload in die Recovery (~5–8 Min.).",
         "un_s3_b_chk_1": "In der Recovery 'Apply update' -> 'Apply from ADB' wählen.",
-        "un_s3_b_chk_2": "Bei 'Signature verification failed': 'Yes / Install anyway' tippen (normal beim Verlassen von VaultOs).",
+        "un_s3_b_chk_2": "Bei 'Signature verification failed': 'Yes / Install anyway' tippen (normal beim Verlassen von VAU7OS).",
         "un_s3_b_chk_3": "Nach Abschluss 'Factory reset' -> 'Format data / factory reset' ausführen.",
         "un_s3_b_chk_4": "'Reboot system now' tippen und prüfen, ob das neue System sauber bis zum Homescreen startet.",
         "un_s3_rec_msg": "Handy startet in die Recovery. Wähle 'Apply update' -> 'Apply from ADB' und klicke dann '3b  ROM per Sideload'.",
@@ -777,21 +777,21 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_s4_chk_2": "'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
         "un_s4_chk_3": "Mir ist bewusst, dass beim Sperren erneut alle Nutzerdaten gelöscht werden.",
         "un_s4_need_checks": "Bitte hake vor dem Sperren alle drei Bestätigungspunkte ab.",
-        "sh_screen_title": "Erwartete Recovery-Warnung beim Verlassen von VaultOs",
+        "sh_screen_title": "Erwartete Recovery-Warnung beim Verlassen von VAU7OS",
         "sh_screen_desc": (
-            "Beim Sideload von ShiftOS-L oder einem anderen ROM in der VaultOs-/Lineage-Recovery erscheint voraussichtlich "
-            "'Signature verification failed'. Das ist normal, weil die Recovery den VaultOs-Key erwartet — "
+            "Beim Sideload von ShiftOS-L oder einem anderen ROM in der VAU7OS-/Lineage-Recovery erscheint voraussichtlich "
+            "'Signature verification failed'. Das ist normal, weil die Recovery den VAU7OS-Key erwartet — "
             "bei vertrauenswürdigen SHIFTphone-8-ROMs (z. B. downloads.shiftphones.com) mit 'Yes / Install anyway' bestätigen."
         ),
         "sh_btn_fetch": "1a  ShiftOS-Versionen laden",
         "sh_btn_dl": "1b  Ausgewählte laden",
         "sh_btn_wipe": "4a  Werksreset (fastboot -w)",
-        "sh_btn_erase_key": "2c  VaultOs AVB-Key löschen",
+        "sh_btn_erase_key": "2c  VAU7OS AVB-Key löschen",
         "sh_btn_prep": "3a  Recovery vorbereiten",
         "sh_btn_sideload": "3b  ROM per Sideload",
         "sh_btn_relock": "4b  Stock-Bootloader sperren",
-        "sh_erase_confirm": "Hinterlegten VaultOs avb_custom_key löschen (nötig vor Re-Lock mit Stock ShiftOS)?",
-        "sh_erase_done": "VaultOs avb_custom_key gelöscht. Weiter mit Schritt 3 (ROM flashen).",
+        "sh_erase_confirm": "Hinterlegten VAU7OS avb_custom_key löschen (nötig vor Re-Lock mit Stock ShiftOS)?",
+        "sh_erase_done": "VAU7OS avb_custom_key gelöscht. Weiter mit Schritt 3 (ROM flashen).",
         "sh_wipe_confirm": "ALLE Daten auf dem Handy werden gelöscht. Fortfahren?",
         "sh_wipe_done": "Nutzerdaten und Metadaten gelöscht.",
         "sh_relock_confirm": (
@@ -845,17 +845,17 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiki_tab_overview": "Überblick",
         "wiki_tab_glossary": "Glossar",
         "wiki_tab_post": "Nach der Installation",
-        "wiki_what_title": "Was ist VaultOs?",
+        "wiki_what_title": "Was ist VAU7OS?",
         "wiki_what_desc": (
-            "VaultOs ist ein datensparsames, hardwareseitig isoliertes Android-System für das SHIFTphone 8 (LineageOS-Basis). "
+            "VAU7OS ist ein datensparsames, hardwareseitig isoliertes Android-System für das SHIFTphone 8 (LineageOS-Basis). "
             "USB-Daten, WLAN und Mobilfunkmodem sind im Kernel-DTB abgeschaltet, Root läuft über KernelSU-Next, "
             "und AVB 2.0 prüft das System mit deinem eigenen Schlüssel. Bluetooth und NFC bleiben aktiv."
         ),
         "wiki_steps_title": "Die 5 Hauptschritte",
         "wiki_steps_list": (
             "1. Vorbereitung & Treiber: adb/fastboot installieren oder prüfen, USB-Treiber, Handy-Einstellungen.\n"
-            "2. Bootloader entsperren: öffnet das Gerät für VaultOs (löscht alle Daten).\n"
-            "3. Installieren & Testen: VaultOs per Recovery-Sideload einspielen, Boot prüfen, beide Slots angleichen.\n"
+            "2. Bootloader entsperren: öffnet das Gerät für VAU7OS (löscht alle Daten).\n"
+            "3. Installieren & Testen: VAU7OS per Recovery-Sideload einspielen, Boot prüfen, beide Slots angleichen.\n"
             "4. Bootloader sperren (optional): 7 Sicherheitsprüfungen, /metadata leeren, Yellow Verified Boot.\n"
             "5. Fertig: Apps, KernelSU-Root, Offline-Backups und SD-Karten-Updates."
         ),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VaultOs Sovereign Installer & Flasher
+VAU7OS Sovereign Installer & Flasher
 Target Device: SHIFTphone 8 (Qualcomm QCM6490 / 'otter')
 License: Apache-2.0
 
@@ -61,7 +61,7 @@ def print_banner():
       \\ V / (_| | |_| | | |_ / /_/ /\\__ \\
        \\_/ \\__,_|\\__,_|_|\\__|\\____/ |___/
 
-    VaultOs Sovereign Installer (v{VERSION})
+    VAU7OS Sovereign Installer (v{VERSION})
     Target Hardware: SHIFTphone 8 ({EXPECTED_PRODUCT})
 ========================================================================
 """
@@ -139,7 +139,7 @@ def get_release_info(tag: str | None, use_latest: bool) -> dict:
         url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/tags/{resolved_tag}"
 
     print(f"[*] Querying release metadata ({url})...")
-    req = urllib.request.Request(url, headers={"User-Agent": "VaultOs-Installer"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VAU7OS-Installer"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -153,7 +153,7 @@ def get_release_info(tag: str | None, use_latest: bool) -> dict:
 def download_file(url: str, target_path: str):
     fname = os.path.basename(target_path)
     print(f"[*] Downloading {fname}...")
-    req = urllib.request.Request(url, headers={"User-Agent": "VaultOs-Installer"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VAU7OS-Installer"})
     with urllib.request.urlopen(req, timeout=60) as resp, open(target_path, "wb") as out:
         total = int(resp.headers.get("content-length", 0))
         downloaded = 0
@@ -416,7 +416,7 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
 
     avb_key = os.path.join(download_dir, "avb_custom_key.bin")
     if os.path.exists(avb_key):
-        print(f"[*] Enrolling VaultOs custom AVB public key ({os.path.basename(avb_key)})...")
+        print(f"[*] Enrolling VAU7OS custom AVB public key ({os.path.basename(avb_key)})...")
         res = subprocess.run(fastboot_cmd(serial, "flash", "avb_custom_key", avb_key))
         if res.returncode != 0:
             print("[WARN] 'fastboot flash avb_custom_key' returned non-zero (continuing unlocked).")
@@ -433,7 +433,7 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
 
     subprocess.run(adb_cmd(serial, "wait-for-sideload"))
     ota_zip = os.path.join(download_dir, "vaultos_otter-ota.zip")
-    print(f"\n[*] Sideloading full VaultOs production OTA ({os.path.basename(ota_zip)})...")
+    print(f"\n[*] Sideloading full VAU7OS production OTA ({os.path.basename(ota_zip)})...")
     res = subprocess.run(adb_cmd(serial, "sideload", ota_zip))
     if res.returncode != 0:
         print("[ERROR] Sideload failed! Check USB connection and recovery log.")
@@ -442,7 +442,7 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
     print("\n" + "=" * 70)
     print("    FLASHING COMPLETED SUCCESSFULLY!")
     print("=" * 70)
-    print("Select 'Reboot system now' on the phone screen to boot production VaultOs.")
+    print("Select 'Reboot system now' on the phone screen to boot production VAU7OS.")
     if not locked_supported:
         print("[IMPORTANT] Keep the bootloader UNLOCKED on this release (closed bootloader is targeted for v2.0).")
 
@@ -597,7 +597,7 @@ def gate_and_lock_bootloader(serial: str, download_dir: str, auto_yes: bool):
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="VaultOs Sovereign Installer & Flasher (SHIFTphone 8)")
+    parser = argparse.ArgumentParser(description="VAU7OS Sovereign Installer & Flasher (SHIFTphone 8)")
     parser.add_argument("-y", "--yes", action="store_true", help="Skip initial confirmation prompt")
     parser.add_argument("-d", "--dir", type=str, default=None, help="Directory for release downloads/files")
     parser.add_argument("-s", "--serial", type=str, default=None, help="Target adb/fastboot device serial")

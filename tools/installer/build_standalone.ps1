@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Build a standalone single-file VaultOs GUI executable (.exe) using PyInstaller.
+    Build a standalone single-file VAU7OS GUI executable (.exe) using PyInstaller.
     Requires: pip install pyinstaller
 #>
 $ErrorActionPreference = "Stop"
@@ -10,11 +10,11 @@ try {
     python -m PyInstaller `
         --onefile `
         --windowed `
-        --name "VaultOs-Installer" `
+        --name "VAU7OS-Installer" `
         --add-data "..\pipeline\extract_ota_images.py;pipeline" `
         --add-data "vaultos_installer.py;." `
         vaultos_gui.py
-    Write-Host "Built -> $ScriptDir\dist\VaultOs-Installer.exe" -ForegroundColor Green
+    Write-Host "Built -> $ScriptDir\dist\VAU7OS-Installer.exe" -ForegroundColor Green
 } finally {
     Pop-Location
 }

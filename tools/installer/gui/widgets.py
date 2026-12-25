@@ -1,4 +1,4 @@
-"""Shared Tk widgets and theme for the VaultOs GUI."""
+"""Shared Tk widgets and theme for the VAU7OS GUI."""
 
 from __future__ import annotations
 
@@ -422,7 +422,7 @@ class LogViewer(tk.Toplevel):
     def export(self) -> None:
         path = filedialog.asksaveasfilename(
             parent=self, defaultextension=".txt",
-            initialfile=f"vaultos-log-{self.step_id or 'alle'}.txt",
+            initialfile=f"vau7os-log-{self.step_id or 'alle'}.txt",
             filetypes=[("Textdatei", "*.txt")],
         )
         if path:

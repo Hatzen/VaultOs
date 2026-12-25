@@ -254,7 +254,7 @@ def inspect_device(preferred_serial: str | None = None) -> DeviceInfo:
 
 
 def _http_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "VaultOs-GUI-Installer"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VAU7OS-GUI-Installer"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -265,7 +265,7 @@ def fetch_release(tag: str | None = None) -> dict:
 
 
 def download_file(url: str, target: Path, log: LogFn, progress: ProgressFn) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": "VaultOs-GUI-Installer"})
+    req = urllib.request.Request(url, headers={"User-Agent": "VAU7OS-GUI-Installer"})
     with urllib.request.urlopen(req, timeout=60) as resp, open(target, "wb") as out:
         total = int(resp.headers.get("content-length", 0))
         done = 0
@@ -477,7 +477,7 @@ def run_prelock_audit(serial: str, work_dir: Path, log: LogFn) -> list[tuple[str
     slot_b = vi.get_fastboot_var(serial, "slot-successful:b")
     # Informational only: slot-successful flags reset after sideloads and are not a safe hard gate.
     add("Aktiver Slot erfolgreich gebootet (Info)", True,
-        f"slot a={slot_a}, slot b={slot_b}. Beide Slots sollten das gleiche VaultOs tragen.")
+        f"slot a={slot_a}, slot b={slot_b}. Beide Slots sollten das gleiche VAU7OS tragen.")
     return rows
 
 

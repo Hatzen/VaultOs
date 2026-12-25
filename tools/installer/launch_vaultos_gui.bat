@@ -1,5 +1,5 @@
 @echo off
-rem VaultOs GUI installer launcher (Windows). Requires Python 3.8+ (python.org) - no other install needed.
+rem VAU7OS GUI installer launcher (Windows). Requires Python 3.8+ (python.org) - no other install needed.
 cd /d "%~dp0"
 where python >nul 2>nul
 if %errorlevel%==0 (

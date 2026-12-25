@@ -8,11 +8,11 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "The very first program that runs when the phone powers on. It starts Android and decides whether "
          "custom operating systems may load. Enter it with Power + Volume or 'adb reboot bootloader'."),
         ("Unlocked Bootloader",
-         "Allows loading software not signed by the manufacturer. Required to install VaultOs. "
+         "Allows loading software not signed by the manufacturer. Required to install VAU7OS. "
          "Unlocking wipes all user data and displays an orange warning on boot."),
         ("Locked Bootloader",
          "Only boots software verified against the enrolled signing key. Protects against tampering if "
-         "someone gains physical access. On VaultOs, that key is your custom AVB key."),
+         "someone gains physical access. On VAU7OS, that key is your custom AVB key."),
         ("OEM Unlocking",
          "Toggle inside Android Developer Options. While ON, fastboot is allowed to unlock the bootloader "
          "('get_unlock_ability = 1'). Never turn it OFF until AFTER your locked boot reaches the home screen."),
@@ -21,9 +21,9 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "using 'fastboot' (unlock, verify slots, flash signed partitions)."),
         ("Fastbootd",
          "A secondary fastboot mode running inside Recovery to modify dynamic partitions (system, vendor). "
-         "VaultOs installer uses ADB sideload instead so firmware partitions update atomically too."),
+         "VAU7OS installer uses ADB sideload instead so firmware partitions update atomically too."),
         ("Recovery",
-         "Minimal maintenance OS (updates, factory reset). VaultOs uses LineageOS Recovery where you tap "
+         "Minimal maintenance OS (updates, factory reset). VAU7OS uses LineageOS Recovery where you tap "
          "'Apply update' -> 'Apply from ADB'."),
         ("ADB & Sideload",
          "ADB lets your computer communicate with Android/Recovery. 'Sideload' streams a full OTA ZIP from PC to Recovery."),
@@ -31,7 +31,7 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Two complete OS slots ('a' and 'b'). Updates write to the inactive slot so the previous slot remains "
          "as a fallback. Before locking, both slots should run identical AVB-signed production images."),
         ("Verified Boot / AVB 2.0",
-         "Cryptographic boot chain check. States: Green = factory key, Yellow = custom key (VaultOs locked), "
+         "Cryptographic boot chain check. States: Green = factory key, Yellow = custom key (VAU7OS locked), "
          "Orange = unlocked bootloader, Red = verification failed / untrusted OS."),
         ("Yellow Boot Screen",
          "Normal and permanent when locked with a custom AVB key. Displays the start of the key's SHA-256 "
@@ -43,7 +43,7 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Monotonic counter inside the bootloader that blocks downgrading to older vulnerable OS versions. "
          "This installer verifies device indices <= target image indices before locking."),
         ("SELinux (Enforcing)",
-         "Mandatory access control restricting every app and service to least privilege. VaultOs runs Enforcing."),
+         "Mandatory access control restricting every app and service to least privilege. VAU7OS runs Enforcing."),
         ("Root / KernelSU-Next",
          "Administrator access inside Android, managed by KernelSU-Next. Only grant root to apps that truly "
          "need it (e.g. CustomOtterControl, backup tools)."),
@@ -51,10 +51,10 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "USB data (dwc3), Wi-Fi (wcn6750), and cellular modem (pil_modem) are disabled in the production DTB. "
          "USB-C charging still works (via PMIC) and Bluetooth/NFC stay active, while PCs see no USB data device."),
         ("Downgrade Warning (Recovery)",
-         "When switching from ShiftOS to VaultOs, Recovery may warn 'This package will downgrade your system' "
+         "When switching from ShiftOS to VAU7OS, Recovery may warn 'This package will downgrade your system' "
          "based on build timestamps. Safe to tap 'Yes' once this tool confirms anti-rollback parity."),
         ("Signature Verification Failed (ShiftOS Revert)",
-         "When sideloading official ShiftOS-L inside VaultOs Recovery, Recovery checks for the VaultOs key and "
+         "When sideloading official ShiftOS-L inside VAU7OS Recovery, Recovery checks for the VAU7OS key and "
          "shows 'Signature verification failed'. Expected when reverting — tap 'Yes' only for official ShiftOS ZIPs."),
         ("init_user0_failed",
          "Recovery message seen if /metadata carries stale encryption keys after locking ('orange' -> 'yellow'). "
@@ -68,18 +68,18 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Das erste Programm beim Einschalten. Es startet Android und entscheidet, ob fremde Software geladen "
          "werden darf. Erreichbar mit Power + Lautstärke oder 'adb reboot bootloader'."),
         ("Entsperrter Bootloader (unlocked)",
-         "Erlaubt Software, die nicht vom Hersteller stammt. Nötig für VaultOs. Löscht alle Nutzerdaten "
+         "Erlaubt Software, die nicht vom Hersteller stammt. Nötig für VAU7OS. Löscht alle Nutzerdaten "
          "und zeigt beim Start eine orange Warnung."),
         ("Gesperrter Bootloader (locked)",
          "Startet nur Software mit passender Signatur. Schützt gegen Manipulation bei physischem Zugriff. "
-         "Bei VaultOs ist das dein eigener AVB-Schlüssel."),
+         "Bei VAU7OS ist das dein eigener AVB-Schlüssel."),
         ("OEM-Entsperrung (OEM unlocking)",
          "Schalter in den Entwickleroptionen. Nur wenn er AN ist, darf Fastboot entsperren ('get_unlock_ability = 1'). "
-         "Erst AUS schalten, wenn VaultOs gesperrt sauber bis zum Homescreen lief."),
+         "Erst AUS schalten, wenn VAU7OS gesperrt sauber bis zum Homescreen lief."),
         ("Fastboot",
          "Wartungsmodus des Bootloaders. Der PC kann über 'fastboot' Befehle senden (prüfen, entsperren, flashen)."),
         ("Fastbootd",
-         "Zweiter Fastboot-Modus in der Recovery für dynamische Partitionen. VaultOs nutzt stattdessen ADB-Sideload, "
+         "Zweiter Fastboot-Modus in der Recovery für dynamische Partitionen. VAU7OS nutzt stattdessen ADB-Sideload, "
          "damit auch Firmware-Partitionen atomar mitaktualisiert werden."),
         ("Recovery",
          "Mini-Wartungssystem (Updates, Werksreset). In der LineageOS-Recovery wählst du 'Apply update' -> 'Apply from ADB'."),
@@ -89,7 +89,7 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Zwei Systemplätze ('a' und 'b'). Updates landen im inaktiven Slot. Vor dem Sperren sollten beide Slots "
          "identische, AVB-signierte Produktions-Images tragen."),
         ("Verified Boot / AVB 2.0",
-         "Kryptografische Startprüfung. Grün = Hersteller, Gelb = eigener Schlüssel (VaultOs gesperrt), "
+         "Kryptografische Startprüfung. Grün = Hersteller, Gelb = eigener Schlüssel (VAU7OS gesperrt), "
          "Orange = entsperrt, Rot = Prüfung fehlgeschlagen."),
         ("Gelber Startbildschirm",
          "Normal und nicht abschaltbar bei eigenem AVB-Schlüssel. Zeigt den Anfang des SHA-256-Fingerabdrucks "
@@ -101,17 +101,17 @@ GLOSSARY_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Zähler gegen das Einspielen älterer, unsicherer Versionen. Das Tool prüft vor dem Sperren, dass der "
          "Gerätezähler <= Image-Index ist."),
         ("SELinux (Enforcing)",
-         "Zugriffsschutz, der Apps und Diensten nur erlaubte Rechte gibt. VaultOs läuft im strengen Enforcing-Modus."),
+         "Zugriffsschutz, der Apps und Diensten nur erlaubte Rechte gibt. VAU7OS läuft im strengen Enforcing-Modus."),
         ("Root / KernelSU-Next",
          "Administrator-Rechte über KernelSU-Next. Nur vertrauenswürdigen Apps erlauben (z. B. CustomOtterControl, Backup-App)."),
         ("Hardware-Air-Gap",
          "USB-Daten (dwc3), WLAN (wcn6750) und Mobilfunkmodem (pil_modem) sind im Kernel-DTB abgeschaltet. "
          "Laden per USB-C (PMIC) sowie Bluetooth und NFC bleiben aktiv; der PC sieht kein USB-Datengerät."),
         ("Downgrade-Warnung (Recovery)",
-         "Beim Wechsel von ShiftOS zu VaultOs vergleicht die Recovery Build-Zeitstempel und warnt ggf. vor einem "
+         "Beim Wechsel von ShiftOS zu VAU7OS vergleicht die Recovery Build-Zeitstempel und warnt ggf. vor einem "
          "Downgrade. Nach bestandener Anti-Rollback-Prüfung sicher mit 'Yes' bestätigen."),
         ("Signature verification failed (Rückweg zu ShiftOS)",
-         "Beim Sideload von offiziellem ShiftOS-L prüft die VaultOs-Recovery ihren eigenen Schlüssel und warnt. "
+         "Beim Sideload von offiziellem ShiftOS-L prüft die VAU7OS-Recovery ihren eigenen Schlüssel und warnt. "
          "Beim Zurückwechseln normal — nur bei offiziellen ZIPs von downloads.shiftphones.com mit 'Yes' bestätigen."),
         ("init_user0_failed",
          "Kann nach dem Wechsel 'orange' -> 'yellow' auftreten, falls /metadata alte Keys enthält. "
@@ -133,7 +133,7 @@ FAQ_RISKS_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Android Platform-Tools (adb & fastboot) — use the 1-Click Auto-Install button in Step 1. On Windows, "
          "Fastboot may need the Google 'Android Bootloader Interface' driver (bound per USB port)."),
         ("Why is there no Wi-Fi or cellular?",
-         "VaultOs is intentionally air-gapped. Apps and offline content update via SD card and CustomOtterControl."),
+         "VAU7OS is intentionally air-gapped. Apps and offline content update via SD card and CustomOtterControl."),
         ("Does this work on other phones?",
          "No. Only SHIFTphone 8 (otter) is supported. Other devices trigger an explicit brick-risk warning."),
     ],
@@ -147,7 +147,7 @@ FAQ_RISKS_BY_LANG: dict[str, list[tuple[str, str]]] = {
          "Android Platform-Tools (adb & fastboot) — per 1-Klick in Schritt 1 installierbar. Unter Windows wird "
          "im Fastboot ggf. der Treiber 'Android Bootloader Interface' benötigt (USB-Port-gebunden)."),
         ("Warum gibt es kein WLAN/Mobilfunk?",
-         "VaultOs ist bewusst air-gapped. Updates laufen offline über SD-Karte und CustomOtterControl."),
+         "VAU7OS ist bewusst air-gapped. Updates laufen offline über SD-Karte und CustomOtterControl."),
         ("Funktioniert es auf anderen Handys?",
          "Nein. Nur SHIFTphone 8 (otter) wird unterstützt. Andere Geräte lösen eine explizite Warnung aus."),
     ],
@@ -161,7 +161,7 @@ INSTALL_APPS_BY_LANG: dict[str, list[tuple[str, str]]] = {
         ("KernelSU", "Root permission manager. Review every prompt carefully."),
         ("Kiwix", "Offline encyclopedia and manual library without internet."),
         ("Briar", "Serverless encrypted messenger (works locally over Bluetooth)."),
-        ("ParAnnoying", "Bundled VaultOs companion app."),
+        ("ParAnnoying", "Bundled VAU7OS companion app."),
         ("Jelly", "Bundled lightweight browser."),
         ("Collabora Office (SD Pack)", "Not pre-bundled due to trademark policy; add via tab '3 Prepare SD Card' (direct official F-Droid download)."),
         ("Launcher3", "Home screen launcher."),
@@ -173,7 +173,7 @@ INSTALL_APPS_BY_LANG: dict[str, list[tuple[str, str]]] = {
         ("KernelSU", "Verwaltung der Root-Rechte. Jede Anfrage genau prüfen."),
         ("Kiwix", "Offline-Bibliothek (z. B. Wikipedia, Handbücher) ohne Internet."),
         ("Briar", "Verschlüsselter Messenger ohne Server (z. B. über Bluetooth)."),
-        ("ParAnnoying", "Mitgelieferte VaultOs-App."),
+        ("ParAnnoying", "Mitgelieferte VAU7OS-App."),
         ("Jelly", "Mitgelieferter Browser."),
         ("Collabora Office (SD-Paket)", "Aus Markenrechtsgründen nicht im ROM enthalten; per 1-Klick im Tab '3 SD-Karte vorbereiten' ladbar (offizielles F-Droid-Repo)."),
         ("Launcher3", "Startbildschirm."),
@@ -257,14 +257,14 @@ POST_BOOT_CHECKLIST_BY_LANG: dict[str, list[str]] = {
 SHIFTOS_REVERT_STEPS_BY_LANG: dict[str, list[str]] = {
     "en": [
         "Step 1 (Choose ROM): Load official ShiftOS-L (recommended full OTA, e.g. 7.2.L) or select any compatible SHIFTphone 8 ROM ZIP.",
-        "Step 2 (Unlock & Key): Ensure the bootloader is unlocked and click '2c  Erase VaultOs AVB Key'.",
+        "Step 2 (Unlock & Key): Ensure the bootloader is unlocked and click '2c  Erase VAU7OS AVB Key'.",
         "Step 3 (Flash ROM): Run '3a  Prep Recovery', tap 'Apply update' -> 'Apply from ADB', and run '3b  Sideload ROM' (tap 'Yes' on 'Signature verification failed').",
         "In Recovery, run 'Factory reset' -> 'Format data / factory reset', then boot the new OS cleanly once.",
         "Step 4 (Optional Reset & Lock): Optionally run '4a  Factory Reset' or '4b  Re-Lock Stock Bootloader' (official ShiftOS builds only).",
     ],
     "de": [
         "Schritt 1 (ROM wählen): Offizielles ShiftOS-L laden (empfohlenes vollständiges OTA, z. B. 7.2.L) oder eine kompatible SHIFTphone-8-ROM-ZIP wählen.",
-        "Schritt 2 (Entsperren & Key): Sicherstellen, dass der Bootloader entsperrt ist, und '2c  VaultOs AVB-Key löschen' klicken.",
+        "Schritt 2 (Entsperren & Key): Sicherstellen, dass der Bootloader entsperrt ist, und '2c  VAU7OS AVB-Key löschen' klicken.",
         "Schritt 3 (ROM flashen): '3a  Recovery vorbereiten', am Handy 'Apply update' -> 'Apply from ADB' tippen und '3b  ROM per Sideload' starten ('Signature verification failed' mit 'Yes' bestätigen).",
         "In der Recovery 'Factory reset' -> 'Format data / factory reset' ausführen und das neue System einmal sauber starten.",
         "Schritt 4 (Optional Reset & Sperren): Optional '4a  Werksreset' oder '4b  Stock-Bootloader sperren' (nur offizielle ShiftOS-Builds).",

@@ -1,4 +1,4 @@
-"""VaultOs standalone installer GUI (English default, optional DE switcher; stdlib only)."""
+"""VAU7OS standalone installer GUI (English default, optional DE switcher; stdlib only)."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ class VaultOsInstallerApp(tk.Tk):
         self.device_var = tk.StringVar(value=self._t("no_device_checked"))
         self.status_var = tk.StringVar(value=self._t("ready"))
         self.sd_target = tk.StringVar()
-        self.sd_name = tk.StringVar(value="VaultOs Provisioning Bundle")
+        self.sd_name = tk.StringVar(value="VAU7OS Provisioning Bundle")
         self.sd_copy_key = tk.BooleanVar(value=True)
         self.gloss_query = tk.StringVar()
 
@@ -157,7 +157,7 @@ class VaultOsInstallerApp(tk.Tk):
 
         header = ttk.Frame(self.root_container)
         header.pack(fill="x", padx=14, pady=(10, 4))
-        ttk.Label(header, text="VaultOs Installer", style="H1.TLabel").pack(side="left")
+        ttk.Label(header, text="VAU7OS Installer", style="H1.TLabel").pack(side="left")
         ttk.Button(header, text=self._t("all_logs"), command=lambda: self.open_logs(None)).pack(side="right")
         ttk.Button(header, text=self._t("check_device"), command=self.check_device).pack(side="right", padx=6)
         dev_color = MUTED if self.device.mode == "none" else (OK if self.device.is_shiftphone8 else DANGER)
@@ -843,7 +843,7 @@ class VaultOsInstallerApp(tk.Tk):
         ttk.Button(r, text=self._t("s5_open_sd"), command=lambda: self.show_section("sd")).pack(side="left", padx=8)
         self.log_button(r, "step5_done").pack(side="left")
 
-    # ------------------------------------------------------------------ Uninstall VaultOs (Optional) 4-step wizard
+    # ------------------------------------------------------------------ Uninstall VAU7OS (Optional) 4-step wizard
     def _build_shiftos(self) -> tk.Misc:
         frame = ttk.Frame(self.content)
         pill_row = ttk.Frame(frame)

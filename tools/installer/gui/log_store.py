@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from typing import Callable
 
 STEP_LABELS = {
-    "download": "Download VaultOs",
+    "download": "Download VAU7OS",
     "step1_prep": "Schritt 1: Vorbereitung & Treiber",
     "step2_unlock": "Schritt 2: Bootloader entsperren",
-    "step3_install": "Schritt 3: VaultOs installieren & testen",
+    "step3_install": "Schritt 3: VAU7OS installieren & testen",
     "step4_lock": "Schritt 4: Bootloader schliessen",
     "step5_done": "Schritt 5: Fertig",
     "shiftos_restore": "Werksreset & ShiftOS-L",
@@ -66,7 +66,7 @@ class StepLogStore:
 
     def export_text(self, step_id: str | None = None) -> str:
         entries = self.get_all_logs() if step_id is None else self.get_logs(step_id)
-        header = "VaultOs Installer log"
+        header = "VAU7OS Installer log"
         if step_id:
             header += f" - {STEP_LABELS.get(step_id, step_id)}"
         lines = [header, "=" * len(header)]
