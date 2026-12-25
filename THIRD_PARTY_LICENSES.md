@@ -1,4 +1,4 @@
-# Third-Party Licenses & Source Code Attribution (`VaultOs`)
+# Third-Party Licenses & Source Code Attribution (`VAU7OS`)
 
 This file lists the third-party software bundled in the **VAU7OS** ROM image for **SHIFTphone 8 (`otter`)** together with licenses, signing mode, and upstream source locations.
 
@@ -8,12 +8,12 @@ This file lists the third-party software bundled in the **VAU7OS** ROM image for
 
 | Component | Package ID | License | Source |
 | :--- | :--- | :--- | :--- |
-| **VAU7OS Platform / Installer / Pipeline** | — | Apache-2.0 | https://github.com/Hatzen/VaultOs |
+| **VAU7OS Platform / Installer / Pipeline** | — | Apache-2.0 | https://github.com/Hatzen/VAU7OS |
 | **CustomOtterControl** | `de.hartz.software.customottercontrol` | First-Party (Hatzen) | Bundled notices apply for ML Kit OCR SDK/model |
 | **Parannoying** | `de.hartz.software.parannoying` | First-Party (Hatzen) | Bundled notices apply for ML Kit, Realm, and `ggwave` |
 | **LineageSetupWizard** | `org.lineageos.setupwizard` | Apache-2.0 | https://github.com/LineageOS/android_packages_apps_SetupWizard |
 
-## 2. Bundled Open-Source Applications (`android_vendor_vaultos/apps/apps.mk`)
+## 2. Bundled Open-Source Applications (`android_vendor_vau7os/apps/apps.mk`)
 
 | Module | Application | Version / APK | Package ID | License | Signing | Upstream Source |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -26,7 +26,7 @@ This file lists the third-party software bundled in the **VAU7OS** ROM image for
 | `Maps` | **Organic Maps** | `26072306` | `app.organicmaps.web` | Apache-2.0 | `platform` | https://github.com/organicmaps/organicmaps |
 | `Terminal` | **Termux** | `1022` | `com.termux` | GPL-3.0 | `platform` | https://github.com/termux/termux-app |
 | `Briar` | **Briar** | `briar.apk` | `org.briarproject.briar.android` | GPL-3.0 | `platform` | https://code.briarproject.org/briar/briar |
-| `eSpeak` | **eSpeak NG (VAU7OS build)** | `22-vaultos` | `com.reecedunn.espeak` | GPL-3.0 | `platform` | https://github.com/espeak-ng/espeak-ng |
+| `eSpeak` | **eSpeak NG (VAU7OS build)** | `22-vau7os` | `com.reecedunn.espeak` | GPL-3.0 | `platform` | https://github.com/espeak-ng/espeak-ng |
 | `Alibi` | **Alibi** | `app-arm64-v8a-release` | `app.myzel394.alibi` | GPL-3.0 | `presigned` | https://github.com/Myzel394/Alibi |
 | `Stepsy` | **Stepsy** | `app-full-release` | `com.nvllz.stepsy` | GPL-3.0-only | `presigned` | https://github.com/nvllz/stepsy |
 | `LLM` | **Pocket LLM** | `v1.5.0` | `com.example.local_llm` | MIT | `presigned` | https://github.com/topics/pocket-llm |

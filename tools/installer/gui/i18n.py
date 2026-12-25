@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-SETTINGS_PATH = Path.home() / ".vaultos" / "gui_settings.json"
+SETTINGS_PATH = Path.home() / ".vau7os" / "gui_settings.json"
 DEFAULT_LANG = "en"
 SUPPORTED_LANGS = ("en", "de")
 
@@ -112,7 +112,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # Download section
         "dl_title": "Download VAU7OS Release",
         "dl_intro": (
-            "Downloads the latest VAU7OS release from GitHub (Hatzen/VaultOs), including all images, "
+            "Downloads the latest VAU7OS release from GitHub (Hatzen/VAU7OS), including all images, "
             "the custom AVB key, release flags, and SHA-256 checksums. Every file is cryptographically verified."
         ),
         "dl_dest": "Target folder:",
@@ -138,7 +138,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s1_tools_card": "Android Platform-Tools (adb & fastboot)",
         "s1_tools_desc": (
             "Click below to automatically download Google's official SDK Platform-Tools into "
-            "~/.vaultos/platform-tools (no system PATH edits required), or download manually."
+            "~/.vau7os/platform-tools (no system PATH edits required), or download manually."
         ),
         "s1_btn_auto_tools": "Auto-Install Platform-Tools (1-Click)",
         "s1_btn_manual_tools": "Open Google Download Page",
@@ -207,7 +207,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_a_tool_2": "Reboots the phone into Recovery.",
         "s3_a_btn": "Prepare Recovery",
         "s3_b_title": "3b  Sideload VAU7OS OTA",
-        "s3_b_tool_1": "Waits for Recovery sideload mode and streams vaultos_otter-ota.zip (~5–8 min).",
+        "s3_b_tool_1": "Waits for Recovery sideload mode and streams vau7os_otter-ota.zip (~5–8 min).",
         "s3_b_btn": "Start Sideload",
         "s3_c_title": "3c  First Boot & Verification Checklist",
         "s3_ram_title": "Optional: Non-Destructive RAM-Boot Test",
@@ -311,7 +311,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_src_shiftos": "Option A: Official ShiftOS-L / ShiftOS-G (downloads.shiftphones.com — Recommended)",
         "un_src_custom": "Option B: Local ROM ZIP file from my computer (any compatible SHIFTphone 8 ROM)",
         "un_s1_tool_1": "Fetches the official ShiftOS build list (full OTAs listed first; avoid '_FROM_' incremental ZIPs).",
-        "un_s1_tool_2": "Downloads the selected ZIP to ~/.vaultos/downloads/shiftos and logs its SHA-256 checksum.",
+        "un_s1_tool_2": "Downloads the selected ZIP to ~/.vau7os/downloads/shiftos and logs its SHA-256 checksum.",
         "un_s1_custom_lbl": "Local ROM ZIP:",
         "un_s1_custom_hint": (
             "Only flash ROM ZIPs explicitly built for SHIFTphone 8 ('otter'). "
@@ -408,7 +408,7 @@ STRINGS: dict[str, dict[str, str]] = {
         # SD Card section
         "sd_title": "Prepare SD Card for CustomOtterControl",
         "sd_intro": (
-            "Creates 'vaultos_bundle.zip' (manifest.json v2 + SHA-256 digests) plus README instructions so "
+            "Creates 'vau7os_bundle.zip' (manifest.json v2 + SHA-256 digests) plus README instructions so "
             "CustomOtterControl can import apps, mandatory updates, and offline files without internet access."
         ),
         "sd_target": "Target (SD card / folder):",
@@ -425,7 +425,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_done": "Bundle created:\n{path}\n\nSafely eject the SD card and import it inside CustomOtterControl.",
         "sd_pkg_prompt": "Android package ID (e.g. de.hartz.software.customottercontrol):",
         "sd_mandatory_prompt": "Mark this APK as a mandatory update?",
-        "sd_target_prompt": "Absolute path on phone (e.g. /storage/emulated/0/Documents/VaultOs/file.pdf):",
+        "sd_target_prompt": "Absolute path on phone (e.g. /storage/emulated/0/Documents/VAU7OS/file.pdf):",
         "sd_invalid_target": "Target path must start with '/'.",
         "sd_missing_target": "Please select an SD card or output folder.",
         "sd_empty": "Please add at least one APK or file.",
@@ -439,12 +439,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_btn_offline_translator": "Download & Add offline-translator (GitHub)",
         "sd_pack_added": (
             "{name} downloaded and added to your bundle list:\n{path}\n\n"
-            "Click 'Build Bundle' to write vaultos_bundle.zip to your SD card."
+            "Click 'Build Bundle' to write vau7os_bundle.zip to your SD card."
         ),
         "sd_packs_model_note": "Note: Translation models (Meta NLLB-200 CC-BY-NC-4.0 / PaddleOCR / LLM weights) are downloaded separately by the user.",
         "sd_collabora_done": (
             "Collabora Office downloaded, SHA-256 verified, and added to your bundle list:\n{path}\n\n"
-            "Click 'Build Bundle' to write vaultos_bundle.zip to your SD card."
+            "Click 'Build Bundle' to write vau7os_bundle.zip to your SD card."
         ),
         # Wiki
         "wiki_tab_overview": "Overview",
@@ -515,7 +515,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "dl_title": "VAU7OS-Release herunterladen",
         "dl_intro": (
-            "Lädt die neueste VAU7OS-Version von GitHub (Hatzen/VaultOs) inklusive aller Images, "
+            "Lädt die neueste VAU7OS-Version von GitHub (Hatzen/VAU7OS) inklusive aller Images, "
             "eigenem AVB-Schlüssel, Release-Flags und SHA-256-Prüfsummen."
         ),
         "dl_dest": "Zielordner:",
@@ -539,7 +539,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s1_phone_other": "Handy: ANDERES GERÄT '{product}' — {summary}",
         "s1_tools_card": "Android Platform-Tools (adb & fastboot)",
         "s1_tools_desc": (
-            "Lädt per 1-Klick Googles offizielle SDK Platform-Tools nach ~/.vaultos/platform-tools "
+            "Lädt per 1-Klick Googles offizielle SDK Platform-Tools nach ~/.vau7os/platform-tools "
             "(ohne PATH-Änderung), oder öffnet die Download-Seite für manuellen Download."
         ),
         "s1_btn_auto_tools": "Platform-Tools automatisch installieren (1-Klick)",
@@ -607,7 +607,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "s3_a_tool_2": "Startet das Handy in die Recovery neu.",
         "s3_a_btn": "Recovery vorbereiten",
         "s3_b_title": "3b  VAU7OS OTA per Sideload übertragen",
-        "s3_b_tool_1": "Wartet auf den Sideload-Modus und überträgt vaultos_otter-ota.zip (~5–8 Min.).",
+        "s3_b_tool_1": "Wartet auf den Sideload-Modus und überträgt vau7os_otter-ota.zip (~5–8 Min.).",
         "s3_b_btn": "Sideload starten",
         "s3_c_title": "3c  Erster Start & Checkliste",
         "s3_ram_title": "Optional: Nicht-destruktiver RAM-Boot-Test",
@@ -708,7 +708,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "un_src_shiftos": "Option A: Offizielles ShiftOS-L / ShiftOS-G (downloads.shiftphones.com — Empfohlen)",
         "un_src_custom": "Option B: Lokale ROM-ZIP von meinem Computer (beliebiges kompatibles SHIFTphone-8-ROM)",
         "un_s1_tool_1": "Lädt die offizielle ShiftOS-Build-Liste (vollständige OTAs zuerst; inkrementelle '_FROM_'-ZIPs meiden).",
-        "un_s1_tool_2": "Lädt die gewählte ZIP nach ~/.vaultos/downloads/shiftos und protokolliert die SHA-256-Prüfsumme.",
+        "un_s1_tool_2": "Lädt die gewählte ZIP nach ~/.vau7os/downloads/shiftos und protokolliert die SHA-256-Prüfsumme.",
         "un_s1_custom_lbl": "Lokale ROM-ZIP:",
         "un_s1_custom_hint": (
             "Nur ROM-ZIPs speziell für das SHIFTphone 8 ('otter') flashen. "
@@ -804,7 +804,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "sd_title": "SD-Karte für CustomOtterControl vorbereiten",
         "sd_intro": (
-            "Erstellt 'vaultos_bundle.zip' (manifest.json v2 + SHA-256) samt Anleitung, damit CustomOtterControl "
+            "Erstellt 'vau7os_bundle.zip' (manifest.json v2 + SHA-256) samt Anleitung, damit CustomOtterControl "
             "Apps, Pflicht-Updates und Offline-Dateien ohne Internet importieren kann."
         ),
         "sd_target": "Ziel (SD-Karte / Ordner):",
@@ -821,7 +821,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_done": "Bundle erstellt:\n{path}\n\nSD-Karte sicher auswerfen und in CustomOtterControl importieren.",
         "sd_pkg_prompt": "Android-Paketname (z.B. de.hartz.software.customottercontrol):",
         "sd_mandatory_prompt": "Diese App als Pflicht-Update (mandatory) markieren?",
-        "sd_target_prompt": "Absoluter Zielpfad auf dem Handy (z.B. /storage/emulated/0/Documents/VaultOs/datei.pdf):",
+        "sd_target_prompt": "Absoluter Zielpfad auf dem Handy (z.B. /storage/emulated/0/Documents/VAU7OS/datei.pdf):",
         "sd_invalid_target": "Zielpfad muss mit '/' beginnen.",
         "sd_missing_target": "Bitte SD-Karte oder Zielordner wählen.",
         "sd_empty": "Bitte mindestens eine App oder Datei hinzufügen.",
@@ -835,12 +835,12 @@ STRINGS: dict[str, dict[str, str]] = {
         "sd_btn_offline_translator": "offline-translator laden & hinzufügen (GitHub)",
         "sd_pack_added": (
             "{name} heruntergeladen und zur Bundle-Liste hinzugefügt:\n{path}\n\n"
-            "Klicke 'Bundle erstellen', um vaultos_bundle.zip auf die SD-Karte zu schreiben."
+            "Klicke 'Bundle erstellen', um vau7os_bundle.zip auf die SD-Karte zu schreiben."
         ),
         "sd_packs_model_note": "Hinweis: Übersetzungsmodelle (Meta NLLB-200 CC-BY-NC-4.0 / PaddleOCR / LLM-Weights) lädt der Nutzer separat herunter.",
         "sd_collabora_done": (
             "Collabora Office heruntergeladen, per SHA-256 geprüft und zur Bundle-Liste hinzugefügt:\n{path}\n\n"
-            "Klicke 'Bundle erstellen', um vaultos_bundle.zip auf die SD-Karte zu schreiben."
+            "Klicke 'Bundle erstellen', um vau7os_bundle.zip auf die SD-Karte zu schreiben."
         ),
         "wiki_tab_overview": "Überblick",
         "wiki_tab_glossary": "Glossar",

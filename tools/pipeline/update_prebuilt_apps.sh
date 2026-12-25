@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# VaultOs Prebuilt Apps Release Pipeline (Linux / macOS)
+# VAU7OS Prebuilt Apps Release Pipeline (Linux / macOS)
 # Compiles CustomOtterControl and ParAnnoying as Android release APKs
-# and stages them into android_vendor_vaultos/apps/.
+# and stages them into android_vendor_vau7os/apps/.
 # Reads optional overrides from <repo_root>/.env or environment variables.
 #
 
@@ -35,7 +35,7 @@ resolve_path() {
 
 CUSTOM_OTTER_DIR="$(resolve_path "${CUSTOM_OTTER_DIR:-../../AndroidStudioProjects/CustomOtterControl}")"
 PARANNOYING_DIR="$(resolve_path "${PARANNOYING_DIR:-../../StudioProjects/ParAnnoying}")"
-VENDOR_VAULTOS_DIR="$(resolve_path "${VENDOR_VAULTOS_DIR:-../android_vendor_vaultos}")"
+VENDOR_VAU7OS_DIR="$(resolve_path "${VENDOR_VAU7OS_DIR:-../android_vendor_vau7os}")"
 
 build_and_stage() {
     local name="$1"
@@ -76,16 +76,16 @@ build_and_stage \
     "${CUSTOM_OTTER_DIR}" \
     ":app:assembleRelease" \
     "app/build/outputs/apk/release/app-release.apk" \
-    "${VENDOR_VAULTOS_DIR}/apps/CustomOtterControl/app-release.apk"
+    "${VENDOR_VAU7OS_DIR}/apps/CustomOtterControl/app-release.apk"
 
-rm -f "${VENDOR_VAULTOS_DIR}/apps/CustomOtterControl/app-debug.apk" \
-      "${VENDOR_VAULTOS_DIR}/apps/CustomOtterControl/app-release-unsigned.apk"
+rm -f "${VENDOR_VAU7OS_DIR}/apps/CustomOtterControl/app-debug.apk" \
+      "${VENDOR_VAU7OS_DIR}/apps/CustomOtterControl/app-release-unsigned.apk"
 
 build_and_stage \
     "ParAnnoying" \
     "${PARANNOYING_DIR}" \
     ":app:assembleProdRelease" \
     "app/build/outputs/apk/prod/release/app-prod-release.apk" \
-    "${VENDOR_VAULTOS_DIR}/apps/Parannoying/app-prod-release.apk"
+    "${VENDOR_VAU7OS_DIR}/apps/Parannoying/app-prod-release.apk"
 
 echo "Pipeline complete."

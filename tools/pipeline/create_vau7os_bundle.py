@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Build a hash-verified VaultOs provisioning & mandatory-update ZIP bundle.
+"""Build a hash-verified VAU7OS provisioning & mandatory-update ZIP bundle.
 
-Creates `vaultos_bundle.zip` containing:
+Creates `vau7os_bundle.zip` containing:
   - manifest.json (SHA-256 hashes, mandatory flags for APKs, exact target_path for files)
   - apps/<apk_filename>
   - files/<relative_index>/<filename>
 
 Usage example:
-  python tools/pipeline/create_vaultos_bundle.py \
-    --output vaultos_bundle.zip \
+  python tools/pipeline/create_vau7os_bundle.py \
+    --output vau7os_bundle.zip \
     --apk path/to/CustomOtterControl.apk:de.hartz.software.customottercontrol:mandatory \
     --apk path/to/Insular.apk:com.oasisfeng.island.fdroid:optional \
-    --file ./survival_manual.pdf:/storage/emulated/0/Documents/VaultOs/survival_manual.pdf
+    --file ./survival_manual.pdf:/storage/emulated/0/Documents/VAU7OS/survival_manual.pdf
 """
 
 from __future__ import annotations
@@ -89,18 +89,18 @@ def parse_file_spec(spec: str) -> tuple[Path, str, bool]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Package VaultOs APKs (with mandatory update flags) and target files into a ZIP bundle."
+        description="Package VAU7OS APKs (with mandatory update flags) and target files into a ZIP bundle."
     )
     parser.add_argument(
         "--output",
         "-o",
         required=True,
         type=Path,
-        help="Output ZIP path (e.g. vaultos_bundle.zip)",
+        help="Output ZIP path (e.g. vau7os_bundle.zip)",
     )
     parser.add_argument(
         "--name",
-        default="VaultOs Offline Provisioning Bundle",
+        default="VAU7OS Offline Provisioning Bundle",
         help="Human-readable bundle name stored in manifest.json",
     )
     parser.add_argument(

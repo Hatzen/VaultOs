@@ -1,10 +1,10 @@
 ---
-description: VaultOs SHIFTphone 8 (otter) flashing, AVB, and bootloader-lock safety-net harness
+description: VAU7OS SHIFTphone 8 (otter) flashing, AVB, and bootloader-lock safety-net harness
 ---
 
-# VaultOs Flashing & Bootloader Lock Safety Harness (SHIFTphone 8 / `otter`)
+# VAU7OS Flashing & Bootloader Lock Safety Harness (SHIFTphone 8 / `otter`)
 
-> **Why this rule exists**: Retail SHIFTphone 8 (`otter`, QCM6490) enforces Qualcomm Secure Boot with **no publicly available signed EDL Firehose loader** (see [Hatzen/vaultos-concept#1](https://github.com/Hatzen/vaultos-concept/issues/1)). Locking the bootloader with mismatched AVB/dm-verity metadata or `get_unlock_ability == 0` traps the phone with no community recovery path.
+> **Why this rule exists**: Retail SHIFTphone 8 (`otter`, QCM6490) enforces Qualcomm Secure Boot with **no publicly available signed EDL Firehose loader** (see [Hatzen/vau7os-concept#1](https://github.com/Hatzen/vau7os-concept/issues/1)). Locking the bootloader with mismatched AVB/dm-verity metadata or `get_unlock_ability == 0` traps the phone with no community recovery path.
 
 ## Mandatory Flashing & Testing Rules
 
@@ -22,18 +22,18 @@ description: VaultOs SHIFTphone 8 (otter) flashing, AVB, and bootloader-lock saf
 4. **Always isolate target devices with `-s <serial>`**
    - Every `fastboot` and `adb` command must include `-s <serial>` (never run bare `fastboot` / `adb` when emulators or multiple devices may be connected).
 
-5. **Never mix loose `$OUT/*.img` with `vaultos_otter-ota.zip` (`super`)**
+5. **Never mix loose `$OUT/*.img` with `vau7os_otter-ota.zip` (`super`)**
    - `m bacon` / OTA packaging rebuilds `target_files` images with distinct dm-verity salts and hashes.
-   - Standalone `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`, and `vbmeta_system.img` MUST always be extracted directly from `vaultos_otter-ota.zip` (`payload.bin`) using `tools/pipeline/extract_ota_images.py` and match byte-for-byte.
+   - Standalone `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`, and `vbmeta_system.img` MUST always be extracted directly from `vau7os_otter-ota.zip` (`payload.bin`) using `tools/pipeline/extract_ota_images.py` and match byte-for-byte.
 
 ## Mandatory 7-Point Pre-Lock Gate (`otter`)
 
-Never run raw `fastboot flashing lock` directly. Only lock via `python tools/installer/vaultos_installer.py --lock` on releases flagged `locked_bootloader_supported: true` (`v2.0+`), with explicit user confirmation, and only after all 7 checks pass:
+Never run raw `fastboot flashing lock` directly. Only lock via `python tools/installer/vau7os_installer.py --lock` on releases flagged `locked_bootloader_supported: true` (`v2.0+`), with explicit user confirmation, and only after all 7 checks pass:
 
 1. **Hardware & lock state**: `fastboot -s <serial> getvar product` is `otter` and `unlocked` is `yes`.
 2. **Release flag**: `release_flags.json` explicitly sets `"locked_bootloader_supported": true`.
 3. **Emergency re-unlock guard**: `fastboot -s <serial> flashing get_unlock_ability` returns **`1`** (HARD BLOCKER if `0`).
 4. **Anti-rollback parity**: `fastboot -s <serial> oem device-info` `Rollback index (0/1/2)` values are `<=` the flashed `vbmeta.img` and `vbmeta_system.img` rollback indices.
-5. **OTA/AVB chain match**: `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`, and `vbmeta_system.img` match `vaultos_otter-ota.zip` (`flags=0`, private `avb_custom_key.bin`, not AOSP `testkey`).
+5. **OTA/AVB chain match**: `boot.img`, `vendor_boot.img`, `dtbo.img`, `vbmeta.img`, and `vbmeta_system.img` match `vau7os_otter-ota.zip` (`flags=0`, private `avb_custom_key.bin`, not AOSP `testkey`).
 6. **Clean unlocked boot & audit**: Complete a full unlocked boot (`ro.boot.verifiedbootstate=orange`) and pass `CustomOtterControl` Lock Readiness Check with `0 blockers` (`SELinux=Enforcing`, `USB-debug=false`, `vbmeta` & `vbmeta_system` `flags=0`, `/frp` unlock byte `0x01`).
 7. **OEM Unlock timing**: Never disable **OEM unlocking** in Developer Options until **after** the first locked **Yellow Verified Boot** reaches the booted Android OS cleanly.

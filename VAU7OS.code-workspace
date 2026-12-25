@@ -1,16 +1,16 @@
 {
   "folders": [
     {
-      "name": "VaultOs (Portal & Installer)",
+      "name": "VAU7OS (Portal & Installer)",
       "path": "."
     },
     {
-      "name": "vaultos-concept (ADRs & Docs)",
-      "path": "../vaultos-concept"
+      "name": "vau7os-concept (ADRs & Docs)",
+      "path": "../vau7os-concept"
     },
     {
-      "name": "android_vendor_vaultos",
-      "path": "../android_vendor_vaultos"
+      "name": "android_vendor_vau7os",
+      "path": "../android_vendor_vau7os"
     },
     {
       "name": "android_device_shift_otter",

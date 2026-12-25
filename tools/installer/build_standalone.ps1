@@ -12,8 +12,8 @@ try {
         --windowed `
         --name "VAU7OS-Installer" `
         --add-data "..\pipeline\extract_ota_images.py;pipeline" `
-        --add-data "vaultos_installer.py;." `
-        vaultos_gui.py
+        --add-data "vau7os_installer.py;." `
+        vau7os_gui.py
     Write-Host "Built -> $ScriptDir\dist\VAU7OS-Installer.exe" -ForegroundColor Green
 } finally {
     Pop-Location

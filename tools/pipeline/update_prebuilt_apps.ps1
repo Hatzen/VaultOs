@@ -1,15 +1,15 @@
 <#
 .SYNOPSIS
-    VaultOs Prebuilt Apps Release Pipeline (Windows PowerShell)
+    VAU7OS Prebuilt Apps Release Pipeline (Windows PowerShell)
 .DESCRIPTION
     Compiles CustomOtterControl and ParAnnoying as Android release APKs
-    and stages them into android_vendor_vaultos/apps/.
+    and stages them into android_vendor_vau7os/apps/.
     Reads local path overrides from <repo_root>/.env or environment variables.
 #>
 param(
     [string]$CustomOtterDir,
     [string]$ParAnnoyingDir,
-    [string]$VendorVaultOsDir,
+    [string]$VendorVAU7OSDir,
     [switch]$SkipCustomOtter,
     [switch]$SkipParAnnoying
 )
@@ -43,7 +43,7 @@ function Resolve-RepoPath([string]$ParamValue, [string]$EnvKey, [string]$Default
 
 $CustomOtterDir = Resolve-RepoPath $CustomOtterDir "CUSTOM_OTTER_DIR" "..\..\AndroidStudioProjects\CustomOtterControl"
 $ParAnnoyingDir = Resolve-RepoPath $ParAnnoyingDir "PARANNOYING_DIR" "..\..\StudioProjects\ParAnnoying"
-$VendorVaultOsDir = Resolve-RepoPath $VendorVaultOsDir "VENDOR_VAULTOS_DIR" "..\android_vendor_vaultos"
+$VendorVAU7OSDir = Resolve-RepoPath $VendorVAU7OSDir "VENDOR_VAU7OS_DIR" "..\android_vendor_vau7os"
 
 function Build-And-Stage {
     param(
@@ -105,7 +105,7 @@ if (-not $SkipCustomOtter) {
         -ProjectDir $CustomOtterDir `
         -GradleTask ":app:assembleRelease" `
         -BuiltApkRelPath "app\build\outputs\apk\release\app-release.apk" `
-        -DestApkPath (Join-Path $VendorVaultOsDir "apps\CustomOtterControl\app-release.apk") `
+        -DestApkPath (Join-Path $VendorVAU7OSDir "apps\CustomOtterControl\app-release.apk") `
         -ObsoleteFiles @("app-debug.apk", "app-release-unsigned.apk")
 }
 
@@ -115,8 +115,8 @@ if (-not $SkipParAnnoying) {
         -ProjectDir $ParAnnoyingDir `
         -GradleTask ":app:assembleProdRelease" `
         -BuiltApkRelPath "app\build\outputs\apk\prod\release\app-prod-release.apk" `
-        -DestApkPath (Join-Path $VendorVaultOsDir "apps\Parannoying\app-prod-release.apk")
+        -DestApkPath (Join-Path $VendorVAU7OSDir "apps\Parannoying\app-prod-release.apk")
 }
 
 Write-Host ""
-Write-Host "Pipeline complete. Remember to commit and push android_vendor_vaultos!" -ForegroundColor Green
+Write-Host "Pipeline complete. Remember to commit and push android_vendor_vau7os!" -ForegroundColor Green

@@ -32,7 +32,7 @@ if PIPELINE_DIR.is_dir():
 
 VERSION = "2.0.0"
 LOCKED_BOOTLOADER_SUPPORTED = True
-GITHUB_REPO = "Hatzen/VaultOs"
+GITHUB_REPO = "Hatzen/VAU7OS"
 EXPECTED_PRODUCT = "otter"
 
 REQUIRED_ASSETS = [
@@ -44,7 +44,7 @@ REQUIRED_ASSETS = [
     "avb_custom_key.bin",
     "boot-usb-debug.img",
     "vendor_boot-usb-debug.img",
-    "vaultos_otter-ota.zip",
+    "vau7os_otter-ota.zip",
     "release_flags.json",
     "SHA256SUMS",
 ]
@@ -353,8 +353,8 @@ def verify_hardware_and_lock_state(serial: str, auto_yes: bool = False) -> bool:
 
 
 def verify_ota_payload_consistency(download_dir: str):
-    """Ensure local vbmeta/boot images match vaultos_otter-ota.zip if pipeline module is present."""
-    ota_zip = Path(download_dir) / "vaultos_otter-ota.zip"
+    """Ensure local vbmeta/boot images match vau7os_otter-ota.zip if pipeline module is present."""
+    ota_zip = Path(download_dir) / "vau7os_otter-ota.zip"
     if not ota_zip.exists():
         return
     try:
@@ -432,7 +432,7 @@ def flash_unlocked_os(serial: str, download_dir: str, locked_supported: bool, lo
     print("-" * 70)
 
     subprocess.run(adb_cmd(serial, "wait-for-sideload"))
-    ota_zip = os.path.join(download_dir, "vaultos_otter-ota.zip")
+    ota_zip = os.path.join(download_dir, "vau7os_otter-ota.zip")
     print(f"\n[*] Sideloading full VAU7OS production OTA ({os.path.basename(ota_zip)})...")
     res = subprocess.run(adb_cmd(serial, "sideload", ota_zip))
     if res.returncode != 0:
@@ -621,7 +621,7 @@ def main():
 
     check_tools()
     work_dir = os.path.abspath(args.dir) if args.dir else os.path.join(
-        os.path.expanduser("~"), ".vaultos", "downloads", f"v{VERSION}"
+        os.path.expanduser("~"), ".vau7os", "downloads", f"v{VERSION}"
     )
     os.makedirs(work_dir, exist_ok=True)
 

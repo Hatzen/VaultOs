@@ -25,7 +25,7 @@ for _p in (str(INSTALLER_DIR), str(PIPELINE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import vaultos_installer as vi  # noqa: E402
+import vau7os_installer as vi  # noqa: E402
 
 try:
     import extract_ota_images as eoi  # noqa: E402
@@ -40,7 +40,7 @@ PLATFORM_TOOLS_ZIP_URLS = {
     "windows": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
     "linux": "https://dl.google.com/android/repository/platform-tools-latest-linux.zip",
 }
-LOCAL_TOOLS_DIR = Path.home() / ".vaultos" / "platform-tools"
+LOCAL_TOOLS_DIR = Path.home() / ".vau7os" / "platform-tools"
 EXPECTED_PRODUCT = vi.EXPECTED_PRODUCT
 
 
@@ -150,7 +150,7 @@ def run_logged(cmd: list[str], log: LogFn, progress: ProgressFn | None = None, t
 
 
 def _capture_installer_call(fn, log: LogFn, *args, **kwargs) -> bool:
-    """Run a vaultos_installer helper that prints and may sys.exit; return True on success."""
+    """Run a vau7os_installer helper that prints and may sys.exit; return True on success."""
     import contextlib
     import io
 
@@ -183,7 +183,7 @@ def check_platform_tools() -> dict:
 
 
 def download_platform_tools(log: LogFn, progress: ProgressFn) -> dict:
-    """Download Google's official Android Platform-Tools into ~/.vaultos/platform-tools."""
+    """Download Google's official Android Platform-Tools into ~/.vau7os/platform-tools."""
     sys_name = platform.system().lower()
     if sys_name.startswith("win"):
         zip_url = PLATFORM_TOOLS_ZIP_URLS["windows"]
@@ -286,7 +286,7 @@ def download_file(url: str, target: Path, log: LogFn, progress: ProgressFn) -> N
     progress(1.0, f"{target.name}: fertig")
 
 
-def download_vaultos_release(tag: str | None, dest_dir: Path, log: LogFn, progress: ProgressFn) -> dict:
+def download_vau7os_release(tag: str | None, dest_dir: Path, log: LogFn, progress: ProgressFn) -> dict:
     """Download all release assets and verify them. Returns the release JSON."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     log(f"Frage GitHub-Release ab ({tag or 'latest'}) ...")
@@ -399,7 +399,7 @@ def flash_debug_boot(serial: str, slot: str, work_dir: Path, log: LogFn) -> None
 
 
 def erase_avb_custom_key(serial: str, log: LogFn) -> None:
-    """Erase the enrolled VaultOs avb_custom_key while unlocked (required before Stock ShiftOS re-lock)."""
+    """Erase the enrolled VAU7OS avb_custom_key while unlocked (required before Stock ShiftOS re-lock)."""
     info = inspect_device(serial)
     if info.unlocked is not True:
         raise OperationError("Bootloader must be unlocked before erasing avb_custom_key.")
@@ -456,7 +456,7 @@ def run_prelock_audit(serial: str, work_dir: Path, log: LogFn) -> list[tuple[str
             raise OperationError("extract_ota_images.py nicht gefunden")
         with tempfile.TemporaryDirectory() as tmp:
             extracted = eoi.extract_partitions(
-                work_dir / "vaultos_otter-ota.zip", Path(tmp),
+                work_dir / "vau7os_otter-ota.zip", Path(tmp),
                 ("vbmeta", "vbmeta_system", "boot", "vendor_boot", "dtbo"),
             )
             for part, (_, _, sha) in extracted.items():

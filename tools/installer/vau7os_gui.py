@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VAU7OS standalone GUI installer entry point (no installation of the tool itself required).
 
-Run:  python vaultos_gui.py      (Windows / Linux, Python 3.8+ with tkinter)
+Run:  python vau7os_gui.py      (Windows / Linux, Python 3.8+ with tkinter)
 """
 
 from __future__ import annotations

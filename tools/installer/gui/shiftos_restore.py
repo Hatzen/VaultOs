@@ -96,7 +96,7 @@ def sideload_shiftos_ota(serial: str, zip_path: Path, log, progress) -> None:
     ops.sideload_zip(serial, zip_path, log, progress)
 
 
-def erase_vaultos_avb_key(serial: str, log) -> None:
+def erase_vau7os_avb_key(serial: str, log) -> None:
     ops.erase_avb_custom_key(serial, log)
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse safety-net hook guarding fastboot commands in the VaultOs workspace."""
+"""PreToolUse safety-net hook guarding fastboot commands in the VAU7OS workspace."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def evaluate_command(command_line: str) -> tuple[str, str]:
         ):
             return (
                 "deny",
-                "Blocked raw fastboot lock command. Use 'python tools/installer/vaultos_installer.py --lock' "
+                "Blocked raw fastboot lock command. Use 'python tools/installer/vau7os_installer.py --lock' "
                 "after passing all 7 pre-lock checks in AGENTS.md.",
             )
 

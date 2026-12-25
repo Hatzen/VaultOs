@@ -58,11 +58,11 @@ SECTION_KEYS = [
     ("shiftos", "sec_shiftos"),
     ("wiki", "sec_wiki"),
 ]
-OTA_NAME = "vaultos_otter-ota.zip"
+OTA_NAME = "vau7os_otter-ota.zip"
 CARD_ALT_LIST = CARD_ALT
 
 
-class VaultOsInstallerApp(tk.Tk):
+class Vau7OsInstallerApp(tk.Tk):
     def __init__(self) -> None:
         enable_windows_dpi_awareness()
         super().__init__()
@@ -99,7 +99,7 @@ class VaultOsInstallerApp(tk.Tk):
         self.sd_apks: list[dict] = []
         self.sd_files: list[dict] = []
 
-        default_dir = Path.home() / ".vaultos" / "downloads" / "latest"
+        default_dir = Path.home() / ".vau7os" / "downloads" / "latest"
         self.work_dir = tk.StringVar(value=str(default_dir))
         self.tag_var = tk.StringVar(value="")
         self.device_var = tk.StringVar(value=self._t("no_device_checked"))
@@ -478,7 +478,7 @@ class VaultOsInstallerApp(tk.Tk):
         tag = self.tag_var.get().strip() or None
 
         def fn(log, progress):
-            return ops.download_vaultos_release(tag, self.work(), log, progress)
+            return ops.download_vau7os_release(tag, self.work(), log, progress)
 
         def done(release):
             supported, reason = ops.vi.read_release_flags(str(self.work()))
@@ -1116,7 +1116,7 @@ class VaultOsInstallerApp(tk.Tk):
         return zip_path, False
 
     def _shiftos_dir(self) -> Path:
-        return Path.home() / ".vaultos" / "downloads" / "shiftos"
+        return Path.home() / ".vau7os" / "downloads" / "shiftos"
 
     def do_fetch_shiftos(self) -> None:
         def fn(log, progress):
@@ -1205,7 +1205,7 @@ class VaultOsInstallerApp(tk.Tk):
         def fn(log, progress):
             info = ops.ensure_fastboot(self.device.serial or None, log)
             self._device_ok_for_flash(info)
-            shiftos_restore.erase_vaultos_avb_key(info.serial, log)
+            shiftos_restore.erase_vau7os_avb_key(info.serial, log)
 
         self._run_uninstall_task(
             "un_step2", self._t("sh_btn_erase_key"), fn, lambda _: messagebox.showinfo("OK", self._t("sh_erase_done"))
@@ -1390,7 +1390,7 @@ class VaultOsInstallerApp(tk.Tk):
         self.file_list.insert("end", f"{Path(path).name} -> {target}")
 
     def do_download_collabora(self) -> None:
-        dest = Path.home() / ".vaultos" / "downloads" / "sd_packs"
+        dest = Path.home() / ".vau7os" / "downloads" / "sd_packs"
 
         def fn(log, progress):
             return sd_preparer.download_collabora_fdroid_apk(dest, log, progress)
@@ -1407,7 +1407,7 @@ class VaultOsInstallerApp(tk.Tk):
     def do_download_github_pack(
         self, repo: str, pkg: str, prefer_substrings: tuple[str, ...], display_name: str
     ) -> None:
-        dest = Path.home() / ".vaultos" / "downloads" / "sd_packs"
+        dest = Path.home() / ".vau7os" / "downloads" / "sd_packs"
 
         def fn(log, progress):
             return sd_preparer.download_github_release_apk(repo, pkg, prefer_substrings, dest, log, progress)
@@ -1502,4 +1502,4 @@ class VaultOsInstallerApp(tk.Tk):
 
 
 def main() -> None:
-    VaultOsInstallerApp().mainloop()
+    Vau7OsInstallerApp().mainloop()

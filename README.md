@@ -1,6 +1,5 @@
 <p align="center">
   <h1 align="center">VAU7OS</h1>
-  <p align="center"><sub>(formerly VaultOS)</sub></p>
   <p align="center"><strong>The Sovereign, Air-Gapped, Privacy-First Mobile Operating System</strong></p>
   <p align="center">Built for the <strong>SHIFTphone 8</strong> (QCM6490 / <code>otter</code>) on <strong>Android 16 / LineageOS 23.2</strong></p>
 </p>
@@ -28,7 +27,7 @@ Modern smartphones are built on continuous data extraction, opaque telemetry, re
 > **Bootloader Lock Status (`v2.0.0` = `locked_bootloader_supported: true`)**
 >
 > * **`v2.0.0` is hardware-verified with a closed/locked bootloader (`Yellow Verified Boot`, custom AVB key SHA-256 `54085da319aa83be...`)**, SELinux **Enforcing**, dual A/B slot parity, and `fastboot -w` pre-lock wipe.
-> * Always lock **only** via the GUI Installer (Step 4) or `python tools/installer/vaultos_installer.py --lock`, which enforces the full 7-Point Pre-Lock Gate (`get_unlock_ability == 1`, OTA payload parity, anti-rollback parity).
+> * Always lock **only** via the GUI Installer (Step 4) or `python tools/installer/vau7os_installer.py --lock`, which enforces the full 7-Point Pre-Lock Gate (`get_unlock_ability == 1`, OTA payload parity, anti-rollback parity).
 > * Legacy **`v1.0.x`** releases (`v1.0.0` – `v1.0.3`) carry `locked_bootloader_supported: false` and must **never** be locked.
 
 ---
@@ -38,9 +37,9 @@ Modern smartphones are built on continuous data extraction, opaque telemetry, re
 VAU7OS is built on a clean, modular repository layout:
 
 ```
-VaultOs Platform
-├── Hatzen/VaultOs                     # Flagship portal, documentation, releases & installer
-├── Hatzen/android_vendor_vaultos      # ROM vendor layer: overlays, apps, runtime configs, manifests
+VAU7OS Platform
+├── Hatzen/VAU7OS                     # Flagship portal, documentation, releases & installer
+├── Hatzen/android_vendor_vau7os      # ROM vendor layer: overlays, apps, runtime configs, manifests
 ├── Hatzen/android_device_shift_otter  # Upstream-aligned SHIFTphone 8 device tree
 ├── Hatzen/android_kernel_shift_qcm6490# Hardened kernel with KernelSU-Next & air-gap features
 └── Hatzen/android_packages_apps_SetupWizard # Offline provisioning setup wizard
@@ -49,7 +48,7 @@ VaultOs Platform
 > [!IMPORTANT]
 > **Release Gate Policy — Mandatory SHIFTphone 8 Hardware Test**
 >
-> **Every VAU7OS release MUST be flashed and hardware-verified on a physical SHIFTphone 8 (`otter`) before publishing on GitHub Releases** (boot sanity, `KernelSU-Next` root verification, `copy_assets`/Kiwix provisioning, `CustomOtterControl` checks, and final `WITH_USB_DEBUG=false` USB air-gap verification). See the full checklist in `vaultos-concept/guides/release-checklist.md`.
+> **Every VAU7OS release MUST be flashed and hardware-verified on a physical SHIFTphone 8 (`otter`) before publishing on GitHub Releases** (boot sanity, `KernelSU-Next` root verification, `copy_assets`/Kiwix provisioning, `CustomOtterControl` checks, and final `WITH_USB_DEBUG=false` USB air-gap verification). See the full checklist in `vau7os-concept/guides/release-checklist.md`.
 
 ---
 
@@ -60,9 +59,9 @@ VaultOs Platform
 A standalone, **English-first** GUI (with an optional `EN | DE` switcher, Python + tkinter only, nothing to install) walks you through 1-click Platform-Tools download, VAU7OS download, unlock, Production/Developer install, optional 7-point gated lock, and post-install steps. Every step shows exactly what *you* do on the phone and keeps a per-step log you can copy or export. It also includes a ShiftOS-L revert wizard (`erase avb_custom_key` + anti-rollback check), an SD-card provisioning bundle builder for `CustomOtterControl`, and a bilingual wiki & glossary.
 
 ```bash
-# Windows: double-click tools/installer/launch_vaultos_gui.bat
-# Linux:   sh tools/installer/launch_vaultos_gui.sh   (needs: sudo apt install python3 python3-tk)
-python tools/installer/vaultos_gui.py
+# Windows: double-click tools/installer/launch_vau7os_gui.bat
+# Linux:   sh tools/installer/launch_vau7os_gui.sh   (needs: sudo apt install python3 python3-tk)
+python tools/installer/vau7os_gui.py
 ```
 
 > [!NOTE]
@@ -74,11 +73,11 @@ VAU7OS includes a zero-dependency, cross-platform CLI installer for Linux, macOS
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/Hatzen/VaultOs.git
-cd VaultOs
+git clone https://github.com/Hatzen/VAU7OS.git
+cd VAU7OS
 
 # 2. Run the installer (requires python 3.8+ and platform-tools in PATH)
-python tools/installer/vaultos_installer.py
+python tools/installer/vau7os_installer.py
 
 # Optional flags:
 #   --offline --dir <path>   Flash from locally staged release artifacts
@@ -94,24 +93,24 @@ python tools/installer/vaultos_installer.py
 #### Prerequisites
 * Unlocked bootloader on your SHIFTphone 8 (`fastboot getvar unlocked` -> `yes`).
 * Android platform-tools (`adb` and `fastboot`).
-* Release files from the [Releases](https://github.com/Hatzen/VaultOs/releases) page:
+* Release files from the [Releases](https://github.com/Hatzen/VAU7OS/releases) page:
   * `boot.img`
   * `vendor_boot.img`
   * `dtbo.img`
   * `vbmeta.img` & `vbmeta_system.img` (`v1.0.2`+)
   * `avb_custom_key.bin` (`v1.0.2`+ custom AVB 2.0 public key)
-  * `vaultos_otter-ota.zip`
+  * `vau7os_otter-ota.zip`
   * `SHA256SUMS`
 
 > [!CAUTION]
-> **Legacy `v1.0.x` vs. `v2.0.0`**: Never lock the bootloader on `v1.0.0`–`v1.0.3` (`locked_bootloader_supported: false`). Locking is verified and supported starting with **`v2.0.0`** — always pass `-s <serial>` and lock only via the GUI Installer (Step 4) or `python tools/installer/vaultos_installer.py --lock`.
+> **Legacy `v1.0.x` vs. `v2.0.0`**: Never lock the bootloader on `v1.0.0`–`v1.0.3` (`locked_bootloader_supported: false`). Locking is verified and supported starting with **`v2.0.0`** — always pass `-s <serial>` and lock only via the GUI Installer (Step 4) or `python tools/installer/vau7os_installer.py --lock`.
 
 #### Manual Steps
 1. **Reboot to Fastboot**:
    ```bash
    adb reboot bootloader
    ```
-2. **Flash Temporary USB-Debug Boot & Core Partitions for Sideload** (production `boot.img`/`vendor_boot.img` disable USB even in Recovery; `vaultos_otter-ota.zip` installs the matched air-gapped production images onto the target slot):
+2. **Flash Temporary USB-Debug Boot & Core Partitions for Sideload** (production `boot.img`/`vendor_boot.img` disable USB even in Recovery; `vau7os_otter-ota.zip` installs the matched air-gapped production images onto the target slot):
    ```bash
    fastboot flash boot boot-usb-debug.img
    fastboot flash vendor_boot vendor_boot-usb-debug.img
@@ -131,7 +130,7 @@ python tools/installer/vaultos_installer.py
    * On device screen: Select **Apply update** -> **Apply from ADB**.
    * Run on host:
      ```bash
-     adb sideload vaultos_otter-ota.zip
+     adb sideload vau7os_otter-ota.zip
      ```
 6. *(First install only)*: In recovery, select **Factory reset / Format data** $\rightarrow$ **Reboot system now**. Keep bootloader **unlocked** on `v1.0.3` (closed-bootloader support is targeted for `v2.0`).
 
@@ -145,17 +144,17 @@ To build VAU7OS from source on Linux (Ubuntu 22.04+ ARM64/x86_64):
 # 1. Initialize repo with LineageOS 23.2 base
 repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs
 
-# 2. Add VaultOs local manifest
+# 2. Add VAU7OS local manifest
 mkdir -p .repo/local_manifests
-curl -fsSL https://raw.githubusercontent.com/Hatzen/android_vendor_vaultos/main/manifest/vaultos.xml \
-  -o .repo/local_manifests/vaultos.xml
+curl -fsSL https://raw.githubusercontent.com/Hatzen/android_vendor_vau7os/main/manifest/vau7os.xml \
+  -o .repo/local_manifests/vau7os.xml
 
 # 3. Synchronize repositories
 repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
 
-# 4. Compile VaultOs
+# 4. Compile VAU7OS
 source build/envsetup.sh
-lunch vaultos_otter-bp4a-userdebug
+lunch vau7os_otter-bp4a-userdebug
 m bacon -j$(nproc)
 ```
 
@@ -191,7 +190,7 @@ Production VAU7OS builds enforce a hardware-level air-gap in the kernel and Devi
 
 ### 🛡️ Verified Boot / Locked Bootloader Toggle (`WITH_AVB`)
 
-Production builds enable Android Verified Boot 2.0 by default (`WITH_AVB=true`, `vbmeta flags=0`) and automatically pick up `vendor/vaultos/security/avb_custom_key.pem` when present:
+Production builds enable Android Verified Boot 2.0 by default (`WITH_AVB=true`, `vbmeta flags=0`) and automatically pick up `vendor/vau7os/security/avb_custom_key.pem` when present:
 
 * **Locked-Bootloader-Ready Production Build (Default — `WITH_AVB=true`)**:
   ```bash
@@ -215,9 +214,9 @@ Local workstation paths, SSH hosts, and optional publishing tokens are kept stri
 2. **Adjust paths for your machine** in `.env`:
    * `CUSTOM_OTTER_DIR` — Path to local `CustomOtterControl` Android Studio project
    * `PARANNOYING_DIR` — Path to local `ParAnnoying` Android Studio project
-   * `VENDOR_VAULTOS_DIR` — Path to `android_vendor_vaultos`
+   * `VENDOR_VAU7OS_DIR` — Path to `android_vendor_vau7os`
    * `BUILD_SSH_HOST`, `BUILD_SSH_USER`, `BUILD_LIMA_INSTANCE`, `BUILD_REMOTE_ROOT` — Optional remote AOSP builder settings
-3. **Build and stage signed release APKs** into `android_vendor_vaultos/apps/`:
+3. **Build and stage signed release APKs** into `android_vendor_vau7os/apps/`:
    * **Windows (PowerShell)**:
      ```powershell
      powershell -ExecutionPolicy Bypass -File .\tools\pipeline\update_prebuilt_apps.ps1
@@ -226,7 +225,7 @@ Local workstation paths, SSH hosts, and optional publishing tokens are kept stri
      ```bash
      ./tools/pipeline/update_prebuilt_apps.sh
      ```
-4. **Open full multi-repository IDE view**: Open `VaultOs.code-workspace` via **File -> Open Workspace from File...** to view all 9 VAU7OS repositories in Git Source Control.
+4. **Open full multi-repository IDE view**: Open `VAU7OS.code-workspace` via **File -> Open Workspace from File...** to view all 9 VAU7OS repositories in Git Source Control.
 
 ---
 
