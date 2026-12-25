@@ -81,6 +81,7 @@ class Vau7OsInstallerApp(tk.Tk):
 
         self.busy = False
         self.allow_other_device = False
+        self.verified_otter_serials: set[str] = set()
         self.device = ops.DeviceInfo()
         self.prep_slot = ""
         self.sideloads = 0
@@ -158,6 +159,7 @@ class Vau7OsInstallerApp(tk.Tk):
         header = ttk.Frame(self.root_container)
         header.pack(fill="x", padx=14, pady=(10, 4))
         ttk.Label(header, text="VAU7OS Installer", style="H1.TLabel").pack(side="left")
+        ttk.Button(header, text=self._t("btn_cleanup"), style="Warn.TButton", command=self.do_cleanup_files).pack(side="right", padx=(6, 0))
         ttk.Button(header, text=self._t("all_logs"), command=lambda: self.open_logs(None)).pack(side="right")
         ttk.Button(header, text=self._t("check_device"), command=self.check_device).pack(side="right", padx=6)
         dev_color = MUTED if self.device.mode == "none" else (OK if self.device.is_shiftphone8 else DANGER)
@@ -312,8 +314,16 @@ class Vau7OsInstallerApp(tk.Tk):
             raise ops.OperationError(f"Missing in {self.work()}: {', '.join(missing)}.")
 
     def _device_ok_for_flash(self, info: ops.DeviceInfo) -> None:
-        if not info.is_shiftphone8 and not self.allow_other_device:
-            raise ops.OperationError(f"Device reports '{info.product}', expected 'otter' (SHIFTphone 8).")
+        if info.is_shiftphone8 or self.allow_other_device:
+            return
+        if info.mode == "sideload" and not info.product and info.serial in self.verified_otter_serials:
+            return
+        if info.mode == "sideload" and not info.product:
+            raise ops.OperationError(
+                f"Device {info.serial} is in ADB sideload mode, where Android hides the model name. "
+                "Click 'Check Device' in the top bar first to confirm it is a SHIFTphone 8 ('otter')."
+            )
+        raise ops.OperationError(f"Device reports '{info.product}', expected 'otter' (SHIFTphone 8).")
 
     # ------------------------------------------------------------------ task runner
     def run_task(self, step_id: str, title: str, fn, on_success=None) -> None:
@@ -397,17 +407,46 @@ class Vau7OsInstallerApp(tk.Tk):
 
     # ------------------------------------------------------------------ device
     def _set_device(self, info: ops.DeviceInfo) -> None:
+        if info.is_shiftphone8 and info.serial:
+            self.verified_otter_serials.add(info.serial)
         self.device = info
         self.device_var.set(self._device_summary(info))
         color = MUTED if info.mode == "none" else (OK if info.is_shiftphone8 else DANGER)
         self.device_lbl.configure(fg=color)
+        self._refresh_prereq_labels(info=info)
+
+    def _refresh_prereq_labels(self, tools: dict | None = None, info: ops.DeviceInfo | None = None) -> None:
+        if tools is not None:
+            ok_tools = bool(tools["adb"] and tools["fastboot"])
+            t_txt = self._t(
+                "s1_tools_status",
+                adb=self._t("s1_tools_ok" if tools["adb"] else "s1_tools_missing"),
+                fb=self._t("s1_tools_ok" if tools["fastboot"] else "s1_tools_missing"),
+            )
+            for attr in ("tools_lbl", "un_tools_lbl"):
+                if hasattr(self, attr):
+                    getattr(self, attr).configure(text=t_txt, fg=OK if ok_tools else DANGER)
+        if info is not None:
+            summary = self._device_summary(info)
+            for attr in ("driver_lbl", "un_driver_lbl"):
+                if hasattr(self, attr):
+                    getattr(self, attr).configure(text=info.driver_hint or "")
+            if info.mode == "none":
+                p_txt, p_col = self._t("s1_phone_none"), DANGER
+            elif info.is_shiftphone8:
+                p_txt, p_col = self._t("s1_phone_sp8", summary=summary), OK
+            else:
+                p_txt, p_col = self._t("s1_phone_other", product=info.product, summary=summary), DANGER
+            for attr in ("phone_lbl", "un_phone_lbl"):
+                if hasattr(self, attr):
+                    getattr(self, attr).configure(text=p_txt, fg=p_col)
 
     def check_device(self, then=None) -> None:
         def fn(log, progress):
             tools = ops.check_platform_tools()
             log(f"adb: {tools['adb'] or 'MISSING'}")
             log(f"fastboot: {tools['fastboot'] or 'MISSING'}")
-            info = ops.inspect_device(self.device.serial or None)
+            info = ops.inspect_device(self.device.serial or None, self.verified_otter_serials)
             log(self._device_summary(info))
             if info.driver_hint:
                 log(info.driver_hint, "WARN")
@@ -415,6 +454,15 @@ class Vau7OsInstallerApp(tk.Tk):
 
         def done(result):
             tools, info = result
+            if info.mode == "sideload" and not info.product and info.serial not in self.verified_otter_serials:
+                if messagebox.askyesno(
+                    self._t("sideload_verify_title"),
+                    self._t("sideload_verify_body", serial=info.serial),
+                    icon="question",
+                ):
+                    self.verified_otter_serials.add(info.serial)
+                    info.product = ops.EXPECTED_PRODUCT
+                    info.verified_via_session = True
             self._set_device(info)
             self._update_prep_labels(tools, info)
             if info.mode != "none" and not info.is_shiftphone8 and not self.allow_other_device:
@@ -429,13 +477,84 @@ class Vau7OsInstallerApp(tk.Tk):
             return ops.download_platform_tools(log, progress)
 
         def done(tools):
-            self.tools_lbl.configure(
-                text=self._t("s1_tools_status", adb=self._t("s1_tools_ok"), fb=self._t("s1_tools_ok")),
-                fg=OK,
-            )
+            self._refresh_prereq_labels(tools=tools)
             messagebox.showinfo(self._t("s1_tools_card"), f"{tools['adb']}\n{tools['fastboot']}")
 
         self.run_task("step1_prep", self._t("s1_btn_auto_tools"), fn, done)
+
+    def do_install_usb_driver(self) -> None:
+        def fn(log, progress):
+            return ops.install_google_usb_driver(log, progress)
+
+        def done(inf_path):
+            messagebox.showinfo(self._t("s1_btn_driver"), self._t("s1_driver_done", path=str(inf_path)))
+
+        self.run_task("step1_prep", self._t("s1_btn_driver"), fn, done)
+
+    def do_open_devmgmt(self) -> None:
+        try:
+            ops.open_windows_device_manager()
+        except ops.OperationError as exc:
+            messagebox.showinfo(self._t("s1_btn_devmgmt"), str(exc))
+
+    def _fmt_bytes(self, n: int) -> str:
+        if n >= 1024 ** 3:
+            return f"{n / (1024 ** 3):.2f} GB"
+        if n >= 1024 ** 2:
+            return f"{n / (1024 ** 2):.1f} MB"
+        if n >= 1024:
+            return f"{n / 1024:.1f} KB"
+        return f"{n} B"
+
+    def do_cleanup_files(self) -> None:
+        if self.busy:
+            messagebox.showinfo(self._t("please_wait_title"), self._t("please_wait_msg"))
+            return
+        targets = ops.scan_cleanup_targets(self.work())
+        if not targets:
+            messagebox.showinfo(self._t("cleanup_title"), self._t("cleanup_empty"))
+            return
+        total_bytes = sum(t["bytes"] for t in targets)
+        total_files = sum(t["files"] for t in targets)
+        lines = []
+        for t in targets:
+            label = self._t(f"cleanup_lbl_{t['key']}")
+            lines.append(f"• {label}\n   {t['path']}\n   ({t['files']} file(s), {self._fmt_bytes(t['bytes'])})")
+        summary = "\n".join(lines)
+
+        dlg = tk.Toplevel(self)
+        dlg.title(self._t("cleanup_title"))
+        dlg.configure(bg=BG)
+        dlg.transient(self)
+        dlg.grab_set()
+        dlg.geometry("680x440")
+        body = card(dlg, self._t("cleanup_title"))
+        body.pack(fill="both", expand=True, padx=12, pady=12)
+        colored_label(
+            body,
+            self._t("cleanup_warn", total=self._fmt_bytes(total_bytes), files=total_files),
+            WARN,
+        )
+        txt = tk.Text(body, height=12, bg="#010409", fg=TEXT, font=FONT_MONO, relief="flat", padx=8, pady=6)
+        txt.pack(fill="both", expand=True, pady=8)
+        txt.insert("end", summary)
+        txt.configure(state="disabled")
+        btns = self.button_row(body)
+        ttk.Button(btns, text="Cancel", command=dlg.destroy).pack(side="left")
+
+        def confirm() -> None:
+            dlg.destroy()
+
+            def fn(log, progress):
+                return ops.delete_cleanup_targets(targets, log)
+
+            def done(res):
+                df, fb = res
+                messagebox.showinfo(self._t("cleanup_title"), self._t("cleanup_done", files=df, total=self._fmt_bytes(fb)))
+
+            self.run_task("download", self._t("cleanup_title"), fn, done)
+
+        ttk.Button(btns, text=self._t("btn_cleanup"), style="Danger.TButton", command=confirm).pack(side="right")
 
     def _warn_other_device(self, info: ops.DeviceInfo) -> None:
         ok = messagebox.askyesno(
@@ -563,6 +682,9 @@ class Vau7OsInstallerApp(tk.Tk):
         )
         colored_label(c2, self._t("s1_driver_title"), WARN)
         paragraph(c2, self._t("s1_driver_desc"))
+        rd = self.button_row(c2)
+        self.action(rd, self._t("s1_btn_driver"), self.do_install_usb_driver, "Accent.TButton").pack(side="left")
+        ttk.Button(rd, text=self._t("s1_btn_devmgmt"), command=self.do_open_devmgmt).pack(side="left", padx=8)
 
         c3 = card(p, self._t("s1_prep_card"))
         self.user_section(c3, self._c("phone_prep"))
@@ -573,23 +695,7 @@ class Vau7OsInstallerApp(tk.Tk):
         ttk.Button(r, text=self._t("btn_next_2"), command=lambda: self.show_wizard("step2_unlock")).pack(side="right")
 
     def _update_prep_labels(self, tools: dict, info: ops.DeviceInfo) -> None:
-        ok_tools = bool(tools["adb"] and tools["fastboot"])
-        self.tools_lbl.configure(
-            text=self._t(
-                "s1_tools_status",
-                adb=self._t("s1_tools_ok" if tools["adb"] else "s1_tools_missing"),
-                fb=self._t("s1_tools_ok" if tools["fastboot"] else "s1_tools_missing"),
-            ),
-            fg=OK if ok_tools else DANGER,
-        )
-        self.driver_lbl.configure(text=info.driver_hint or "")
-        summary = self._device_summary(info)
-        if info.mode == "none":
-            self.phone_lbl.configure(text=self._t("s1_phone_none"), fg=DANGER)
-        elif info.is_shiftphone8:
-            self.phone_lbl.configure(text=self._t("s1_phone_sp8", summary=summary), fg=OK)
-        else:
-            self.phone_lbl.configure(text=self._t("s1_phone_other", product=info.product, summary=summary), fg=DANGER)
+        self._refresh_prereq_labels(tools=tools, info=info)
 
     # Step 2
     def _wiz_unlock(self, p: tk.Misc) -> None:
@@ -672,6 +778,7 @@ class Vau7OsInstallerApp(tk.Tk):
         b = card(p, self._t("s3_b_title"))
         self.user_section(b, self._c("recovery_steps"))
         self.tool_section(b, [self._t("s3_b_tool_1")])
+        self.s3_sideload_lbl = colored_label(b, self._t("s3_sideload_count", count=self.sideloads), ACCENT, bold=False)
         self.action(self.button_row(b), self._t("s3_b_btn"), self.do_sideload, "Accent.TButton").pack(side="left")
 
         d = card(p, self._t("s3_c_title"))
@@ -707,7 +814,7 @@ class Vau7OsInstallerApp(tk.Tk):
     def do_sideload(self) -> None:
         def fn(log, progress):
             self.need_files([OTA_NAME])
-            info = ops.inspect_device(self.device.serial or None)
+            info = ops.inspect_device(self.device.serial or None, self.verified_otter_serials)
             if info.mode != "sideload":
                 raise ops.OperationError("Phone is not in ADB sideload mode.")
             self._device_ok_for_flash(info)
@@ -715,6 +822,8 @@ class Vau7OsInstallerApp(tk.Tk):
 
         def done(_):
             self.sideloads += 1
+            if hasattr(self, "s3_sideload_lbl"):
+                self.s3_sideload_lbl.configure(text=self._t("s3_sideload_count", count=self.sideloads), fg=OK if self.sideloads >= 2 else ACCENT)
             messagebox.showinfo(self._t("s3_b_title"), self._t("s3_sideload_msg"))
 
         self.run_task("step3_install", self._t("s3_b_btn"), fn, done)
@@ -923,6 +1032,18 @@ class Vau7OsInstallerApp(tk.Tk):
         self.run_task("shiftos_restore", title, wrapped, on_success)
 
     def _un_choose_rom(self, p: tk.Misc) -> None:
+        pre = card(p, self._t("un_prereq_title"))
+        paragraph(pre, self._t("un_prereq_intro"), muted=True)
+        self.un_tools_lbl = colored_label(pre, self._t("s1_tools_unknown"), MUTED)
+        self.un_driver_lbl = colored_label(pre, "", WARN, bold=False)
+        self.un_phone_lbl = colored_label(pre, self._t("s1_phone_unknown"), MUTED)
+        self.un_prereq_checks = self.checklist(pre, [self._t(f"un_prereq_chk_{i}") for i in range(1, 4)])
+        rp = self.button_row(pre)
+        self.action(rp, self._t("s1_btn_auto_tools"), self.do_auto_tools, "Accent.TButton").pack(side="left")
+        self.action(rp, self._t("s1_btn_driver"), self.do_install_usb_driver, "Accent.TButton").pack(side="left", padx=6)
+        ttk.Button(rp, text=self._t("s1_btn_devmgmt"), command=self.do_open_devmgmt).pack(side="left")
+        self.action(rp, self._t("s1_btn_check"), self.check_device).pack(side="left", padx=6)
+
         c = card(p, self._t("un_s1_title"))
         paragraph(c, self._t("sh_intro"))
         paragraph(c, self._t("un_s1_intro"), muted=True)
@@ -1008,7 +1129,7 @@ class Vau7OsInstallerApp(tk.Tk):
         self.un_s3_custom_warn_lbl = colored_label(c, "", WARN, bold=False)
 
         ca = card(p, self._t("un_s3_a_title"))
-        self.tool_section(ca, [self._t("un_s3_a_tool")])
+        self.tool_section(ca, [self._t("un_s3_a_tool_new")])
         self.action(self.button_row(ca), self._t("un_s3_a_btn"), self.do_prep_recovery_shiftos, "Accent.TButton").pack(
             side="left"
         )
@@ -1148,13 +1269,22 @@ class Vau7OsInstallerApp(tk.Tk):
 
     def do_uninstall_check_device(self) -> None:
         def fn(log, progress):
-            info = ops.inspect_device(self.device.serial or None)
+            info = ops.inspect_device(self.device.serial or None, self.verified_otter_serials)
             log(self._device_summary(info))
             if info.driver_hint:
                 log(info.driver_hint, "WARN")
             return info
 
         def done(info):
+            if info.mode == "sideload" and not info.product and info.serial not in self.verified_otter_serials:
+                if messagebox.askyesno(
+                    self._t("sideload_verify_title"),
+                    self._t("sideload_verify_body", serial=info.serial),
+                    icon="question",
+                ):
+                    self.verified_otter_serials.add(info.serial)
+                    info.product = ops.EXPECTED_PRODUCT
+                    info.verified_via_session = True
             self._set_device(info)
             if hasattr(self, "un_s2_status_lbl"):
                 color = MUTED if info.mode == "none" else (OK if info.is_shiftphone8 else DANGER)
@@ -1213,10 +1343,10 @@ class Vau7OsInstallerApp(tk.Tk):
 
     def do_prep_recovery_shiftos(self) -> None:
         def fn(log, progress):
-            self.need_files(["boot-usb-debug.img", "vendor_boot-usb-debug.img", "dtbo.img"])
+            zip_path, _ = self._resolve_uninstall_zip()
             info = ops.ensure_fastboot(self.device.serial or None, log)
             self._device_ok_for_flash(info)
-            ops.flash_recovery_prep(info.serial, self.work(), log)
+            ops.flash_uninstall_recovery_prep(info.serial, zip_path, self.work(), log)
 
         self._run_uninstall_task(
             "un_step3", self._t("un_s3_a_btn"), fn, lambda _: messagebox.showinfo(self._t("un_s3_a_title"), self._t("un_s3_rec_msg"))
@@ -1226,7 +1356,7 @@ class Vau7OsInstallerApp(tk.Tk):
         def fn(log, progress):
             zip_path, is_custom = self._resolve_uninstall_zip()
             log(f"ROM source: {'local custom ZIP' if is_custom else 'official ShiftOS'} -> {zip_path}")
-            info = ops.inspect_device(self.device.serial or None)
+            info = ops.inspect_device(self.device.serial or None, self.verified_otter_serials)
             if info.mode != "sideload":
                 raise ops.OperationError("Phone is not in ADB sideload mode.")
             self._device_ok_for_flash(info)

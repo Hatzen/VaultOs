@@ -142,11 +142,26 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "s1_btn_auto_tools": "Auto-Install Platform-Tools (1-Click)",
         "s1_btn_manual_tools": "Open Google Download Page",
-        "s1_driver_title": "Windows Fastboot Driver (only if phone is not detected in Fastboot):",
+        "s1_driver_title": "Windows USB Driver (Google USB Driver — no PC reboot needed):",
         "s1_driver_desc": (
-            "If Device Manager shows a yellow '!' next to SHIFTphone 8 (Code 28): right-click -> "
-            "Update driver -> Browse my computer -> Let me pick -> 'Android Device' -> 'Android Bootloader Interface'. "
-            "Drivers are bound per USB port — always keep using the same port and a real data cable."
+            "On a clean Windows PC, installing adb/fastboot alone is NOT enough — Windows also needs the Google USB Driver.\n"
+            "1. Click 'Install Google USB Driver (Windows)' below (approve the Windows UAC prompt).\n"
+            "2. If Device Manager still shows a yellow '!' next to 'Android' (common for SHIFTphone 8 Fastboot, VID_18D1&PID_D00D): "
+            "click 'Open Device Manager' -> right-click 'Android' -> Update driver -> Browse my computer -> "
+            "Let me pick from a list -> Have Disk... -> Browse to ~/.vau7os/usb_driver/usb_driver/android_winusb.inf -> "
+            "select 'Android Bootloader Interface' (alternatively install via Windows Update -> Optional updates -> Driver updates).\n"
+            "3. No PC reboot or app restart is required: simply unplug/replug USB into the SAME USB port and click 'Check Device & Tools'. "
+            "(Reboot Windows only if the yellow '!' still persists after replugging.)"
+        ),
+        "s1_btn_driver": "Install Google USB Driver (Windows)",
+        "s1_btn_devmgmt": "Open Device Manager",
+        "s1_driver_done": (
+            "Google USB Driver registered:\n{path}\n\n"
+            "No Windows reboot or app restart is required — unplug/replug your USB cable into the SAME port "
+            "and click 'Check Device & Tools'.\n\n"
+            "If Device Manager still shows a yellow '!' next to 'Android' (SHIFTphone 8 Fastboot VID_18D1&PID_D00D):\n"
+            "Update driver -> Browse my computer -> Let me pick -> Have Disk... -> select the file above -> "
+            "'Android Bootloader Interface'."
         ),
         "s1_prep_card": "Prepare Your Phone",
         "s1_tool_list_1": "Detects serial, model ('otter'), bootloader state, and active A/B slot.",
@@ -466,6 +481,42 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "wiki_faq_title": "Risks & FAQ",
         "wiki_search": "Search:",
+        # Cleanup button & modal
+        "btn_cleanup": "Clean Up Files",
+        "cleanup_title": "Clean Up Local Installer Files",
+        "cleanup_empty": "No downloaded ROMs, tools, or cached driver files were found on this PC (0 B).",
+        "cleanup_warn": (
+            "WARNING: This permanently deletes the local PC files listed below.\n"
+            "Your phone and SD card are NOT touched.\n\n"
+            "Total space to free: {total} ({files} files)\n\n"
+            "Do you want to delete all listed items now?"
+        ),
+        "cleanup_done": "Deleted {files} file(s) and freed {total}.",
+        "cleanup_lbl_vau7os_downloads": "VAU7OS ROM & image downloads",
+        "cleanup_lbl_shiftos_downloads": "ShiftOS ROM downloads",
+        "cleanup_lbl_sd_packs": "SD card app pack downloads",
+        "cleanup_lbl_platform_tools": "Android Platform-Tools (adb/fastboot)",
+        "cleanup_lbl_usb_driver": "Google USB Driver cache",
+        "cleanup_lbl_gui_settings": "GUI language preference",
+        "cleanup_lbl_legacy_vaultos": "Legacy ~/.vaultos cache",
+        "cleanup_lbl_custom_work_dir": "VAU7OS artifacts in selected folder",
+        # Sideload & Uninstall prerequisites
+        "s3_sideload_count": "Sideloads completed this session: {count} / 2  (note: 'Fetching super ... FAILED' from fastboot v37 is harmless if 'OKAY' follows)",
+        "sideload_verify_title": "Verify SHIFTphone 8 in Sideload Mode",
+        "sideload_verify_body": (
+            "Device {serial} is in ADB Sideload mode.\n\n"
+            "In sideload mode Android disables 'adb shell', so the PC cannot read the model name directly.\n"
+            "Is this device a SHIFTphone 8 ('otter')?"
+        ),
+        "un_prereq_title": "Prerequisites (Check Before Starting)",
+        "un_prereq_intro": (
+            "Uninstalling requires the same PC tools and USB drivers as installing. "
+            "No PC reboot or app restart is needed after installing them — just replug USB into the same port and click 'Check Device'."
+        ),
+        "un_prereq_chk_1": "Phone battery is >= 50% and connected via a real USB-C data cable.",
+        "un_prereq_chk_2": "If bootloader is locked: 'OEM unlocking' is ON in Android Developer Options.",
+        "un_prereq_chk_3": "All important personal data on the phone is backed up.",
+        "un_s3_a_tool_new": "Extracts boot, vendor_boot & dtbo directly from your selected ROM ZIP (no VAU7OS download needed; does NOT enroll VAU7OS AVB key) and reboots to Recovery.",
     },
     "de": {
         "app_title": "VAU7OS Installer — SHIFTphone 8",
@@ -544,11 +595,26 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "s1_btn_auto_tools": "Platform-Tools automatisch installieren (1-Klick)",
         "s1_btn_manual_tools": "Google Download-Seite öffnen",
-        "s1_driver_title": "Windows-Treiber (nur wenn das Handy im Fastboot fehlt):",
+        "s1_driver_title": "Windows-USB-Treiber (Google USB Driver — kein PC-Neustart nötig):",
         "s1_driver_desc": (
-            "Zeigt der Geräte-Manager ein gelbes '!' bei SHIFTphone 8 (Code 28): Rechtsklick -> "
-            "Treiber aktualisieren -> Auf dem Computer suchen -> Aus Liste wählen -> 'Android Device' -> "
-            "'Android Bootloader Interface'. Treiber hängen am USB-Port — nutze danach denselben Port und ein Datenkabel."
+            "Auf einem frischen Windows-PC reichen adb/fastboot allein NICHT — Windows braucht zusätzlich den Google USB Driver.\n"
+            "1. Unten 'Google USB Driver installieren (Windows)' klicken (Windows-UAC-Abfrage bestätigen).\n"
+            "2. Falls im Geräte-Manager noch ein gelbes '!' bei 'Android' steht (häufig bei SHIFTphone 8 Fastboot, VID_18D1&PID_D00D): "
+            "'Geräte-Manager öffnen' -> Rechtsklick auf 'Android' -> Treiber aktualisieren -> Auf dem Computer suchen -> "
+            "Aus Liste wählen -> Datenträger... -> ~/.vau7os/usb_driver/usb_driver/android_winusb.inf auswählen -> "
+            "'Android Bootloader Interface' (alternativ: Windows Update -> Optionale Updates -> Treiberupdates).\n"
+            "3. Kein PC-Neustart und kein App-Neustart nötig: USB-Kabel einfach am SELBEN Port ab- und wieder anstecken und "
+            "'Gerät & Werkzeuge prüfen' klicken. (PC nur neu starten, falls das gelbe '!' danach noch bleibt.)"
+        ),
+        "s1_btn_driver": "Google USB Driver installieren (Windows)",
+        "s1_btn_devmgmt": "Geräte-Manager öffnen",
+        "s1_driver_done": (
+            "Google USB Driver registriert:\n{path}\n\n"
+            "Kein Windows-Neustart und kein App-Neustart nötig — USB-Kabel am SELBEN Port ab- und wieder anstecken "
+            "und 'Gerät & Werkzeuge prüfen' klicken.\n\n"
+            "Falls im Geräte-Manager noch ein gelbes '!' bei 'Android' steht (SHIFTphone 8 Fastboot VID_18D1&PID_D00D):\n"
+            "Treiber aktualisieren -> Auf dem Computer suchen -> Aus Liste wählen -> Datenträger... -> Datei oben wählen -> "
+            "'Android Bootloader Interface'."
         ),
         "s1_prep_card": "Handy vorbereiten",
         "s1_tool_list_1": "Erkennt Seriennummer, Modell ('otter'), Bootloader-Status und aktiven A/B-Slot.",
@@ -861,6 +927,40 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "wiki_faq_title": "Risiken & Fragen",
         "wiki_search": "Suche:",
+        "btn_cleanup": "Dateien löschen",
+        "cleanup_title": "Lokale Installer-Dateien aufräumen",
+        "cleanup_empty": "Auf diesem PC wurden keine heruntergeladenen ROMs, Tools oder Treiber-Dateien gefunden (0 B).",
+        "cleanup_warn": (
+            "WARNUNG: Die folgenden lokalen PC-Dateien werden unwiderruflich gelöscht.\n"
+            "Dein Handy und deine SD-Karte werden NICHT verändert.\n\n"
+            "Freizugebender Speicher: {total} ({files} Dateien)\n\n"
+            "Möchtest du alle aufgelisteten Elemente jetzt löschen?"
+        ),
+        "cleanup_done": "{files} Datei(en) gelöscht und {total} freigegeben.",
+        "cleanup_lbl_vau7os_downloads": "VAU7OS-ROM- & Image-Downloads",
+        "cleanup_lbl_shiftos_downloads": "ShiftOS-ROM-Downloads",
+        "cleanup_lbl_sd_packs": "SD-Karten-App-Pakete",
+        "cleanup_lbl_platform_tools": "Android Platform-Tools (adb/fastboot)",
+        "cleanup_lbl_usb_driver": "Google USB Driver Cache",
+        "cleanup_lbl_gui_settings": "GUI-Spracheinstellung",
+        "cleanup_lbl_legacy_vaultos": "Alter ~/.vaultos Cache",
+        "cleanup_lbl_custom_work_dir": "VAU7OS-Dateien im gewählten Ordner",
+        "s3_sideload_count": "Sideloads in dieser Sitzung: {count} / 2  (Hinweis: 'Fetching super ... FAILED' bei fastboot v37 ist harmlos, solange danach 'OKAY' steht)",
+        "sideload_verify_title": "SHIFTphone 8 im Sideload-Modus bestätigen",
+        "sideload_verify_body": (
+            "Gerät {serial} ist im ADB-Sideload-Modus.\n\n"
+            "Im Sideload-Modus sperrt Android 'adb shell', daher kann der PC den Modellnamen nicht direkt auslesen.\n"
+            "Ist dieses Gerät ein SHIFTphone 8 ('otter')?"
+        ),
+        "un_prereq_title": "Voraussetzungen (vor dem Start prüfen)",
+        "un_prereq_intro": (
+            "Zum Deinstallieren werden dieselben PC-Tools und USB-Treiber wie beim Installieren benötigt. "
+            "Nach der Installation ist kein PC-Neustart und kein App-Neustart nötig — einfach USB am selben Port neu stecken und 'Gerät prüfen' klicken."
+        ),
+        "un_prereq_chk_1": "Akku hat mindestens 50 % und das Handy ist per echtem USB-C-Datenkabel verbunden.",
+        "un_prereq_chk_2": "Falls der Bootloader gesperrt ist: 'OEM-Entsperrung' ist in den Entwickleroptionen AN.",
+        "un_prereq_chk_3": "Alle wichtigen persönlichen Daten sind gesichert.",
+        "un_s3_a_tool_new": "Extrahiert boot, vendor_boot & dtbo direkt aus der gewählten ROM-ZIP (kein VAU7OS-Download nötig; hinterlegt KEINEN VAU7OS-AVB-Key) und startet in die Recovery.",
     },
 }
 

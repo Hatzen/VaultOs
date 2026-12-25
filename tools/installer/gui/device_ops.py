@@ -40,7 +40,9 @@ PLATFORM_TOOLS_ZIP_URLS = {
     "windows": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
     "linux": "https://dl.google.com/android/repository/platform-tools-latest-linux.zip",
 }
+GOOGLE_USB_DRIVER_URL = "https://dl.google.com/android/repository/latest_usb_driver_windows.zip"
 LOCAL_TOOLS_DIR = Path.home() / ".vau7os" / "platform-tools"
+LOCAL_DRIVER_DIR = Path.home() / ".vau7os" / "usb_driver"
 EXPECTED_PRODUCT = vi.EXPECTED_PRODUCT
 
 
@@ -85,6 +87,7 @@ class DeviceInfo:
     unlock_ability: str = ""
     rollback: dict = field(default_factory=dict)
     driver_hint: str | None = None
+    verified_via_session: bool = False
 
     @property
     def is_shiftphone8(self) -> bool:
@@ -225,7 +228,106 @@ def download_platform_tools(log: LogFn, progress: ProgressFn) -> dict:
     return tools
 
 
-def inspect_device(preferred_serial: str | None = None) -> DeviceInfo:
+def open_windows_device_manager() -> None:
+    """Open Windows Device Manager (devmgmt.msc)."""
+    if not platform.system().lower().startswith("win"):
+        raise OperationError("Device Manager is only available on Windows.")
+    try:
+        os.startfile("devmgmt.msc")  # type: ignore[attr-defined]
+    except OSError as exc:
+        raise OperationError(f"Could not open Device Manager: {exc}") from exc
+
+
+def get_google_usb_driver_inf() -> Path | None:
+    """Return the extracted android_winusb.inf path if already downloaded."""
+    candidates = [
+        LOCAL_DRIVER_DIR / "usb_driver" / "android_winusb.inf",
+        LOCAL_DRIVER_DIR / "android_winusb.inf",
+    ]
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
+def install_google_usb_driver(log: LogFn, progress: ProgressFn) -> Path:
+    """Download Google's official USB Driver ZIP and register android_winusb.inf via pnputil (UAC elevated)."""
+    if not platform.system().lower().startswith("win"):
+        raise OperationError(
+            "Google USB Driver installation is only needed on Windows. "
+            "On Linux, install android-sdk-platform-tools-common (udev rules) instead."
+        )
+
+    LOCAL_DRIVER_DIR.mkdir(parents=True, exist_ok=True)
+    zip_path = LOCAL_DRIVER_DIR.parent / "usb_driver_windows.zip"
+    log(f"Downloading {GOOGLE_USB_DRIVER_URL} ...")
+    download_file(GOOGLE_USB_DRIVER_URL, zip_path, log, progress)
+
+    if LOCAL_DRIVER_DIR.exists():
+        shutil.rmtree(LOCAL_DRIVER_DIR, ignore_errors=True)
+    LOCAL_DRIVER_DIR.mkdir(parents=True, exist_ok=True)
+    log(f"Extracting Google USB Driver into {LOCAL_DRIVER_DIR} ...")
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        zf.extractall(LOCAL_DRIVER_DIR)
+    try:
+        zip_path.unlink()
+    except OSError:
+        pass
+
+    inf_path = get_google_usb_driver_inf()
+    if inf_path is None:
+        raise OperationError("Downloaded Google USB Driver ZIP, but android_winusb.inf was not found inside.")
+
+    log(f"Registering {inf_path} with Windows Driver Store (UAC prompt may appear) ...")
+    inf_escaped = str(inf_path).replace("'", "''")
+    ps_cmd = (
+        f"$p = Start-Process -FilePath pnputil.exe "
+        f"-ArgumentList '/add-driver', '\"{inf_escaped}\"', '/install' "
+        f"-Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+    )
+    rc, out = vi.run_cmd(["powershell", "-NoProfile", "-Command", ps_cmd])
+    if out:
+        log(out.strip())
+    # pnputil exit codes: 0 = installed, 259 = already up-to-date/no matching device yet, 3010 = reboot optional
+    if rc not in (0, 259, 3010):
+        raise OperationError(
+            f"pnputil exited with code {rc}. You can still install manually via Device Manager -> "
+            f"Update driver -> Browse my computer -> Let me pick -> Have Disk... -> {inf_path}"
+        )
+
+    if rc == 3010:
+        log("Driver installed (Windows reported optional reboot code 3010). Usually unplugging/replugging USB is enough.", "WARN")
+    else:
+        log(f"Google USB Driver registered in Windows Driver Store (exit code {rc}).")
+    log(
+        f"Note: Google's INF covers ADB/Sideload natively. For SHIFTphone 8 Fastboot (VID_18D1&PID_D00D), "
+        f"if Device Manager still shows a yellow triangle under 'Other devices -> Android', right-click it -> "
+        f"Update driver -> Browse my computer -> Let me pick -> Have Disk... -> Browse to '{inf_path}' -> "
+        f"select 'Android Bootloader Interface' (or check Windows Update -> Optional updates -> Driver updates)."
+    )
+    log("No Windows reboot or app restart is required: unplug/replug USB into the SAME port and click 'Check Device'.")
+    return inf_path
+
+
+def _parse_adb_product_from_devices_l(serial: str) -> str:
+    rc, out = vi.run_cmd(["adb", "devices", "-l"])
+    if rc != 0 or not out:
+        return ""
+    for line in out.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and parts[0] == serial:
+            for tok in parts[2:]:
+                if tok.startswith("device:") or tok.startswith("product:"):
+                    val = tok.split(":", 1)[1].strip()
+                    if val and val.lower() not in ("unknown", "sideload"):
+                        return val
+    return ""
+
+
+def inspect_device(
+    preferred_serial: str | None = None,
+    verified_otter_serials: set[str] | None = None,
+) -> DeviceInfo:
     info = DeviceInfo()
     mode, serial = vi.detect_device(preferred_serial)
     if not mode or not serial:
@@ -243,6 +345,12 @@ def inspect_device(preferred_serial: str | None = None) -> DeviceInfo:
         info.unlock_ability = m.group(1) if m else ""
         rc, out = vi.run_cmd(vi.fastboot_cmd(serial, "oem", "device-info"))
         info.rollback = vi.parse_device_rollback_indices(out or "")
+    elif mode == "sideload":
+        # `adb shell getprop` is unavailable in sideload mode; check `adb devices -l` or prior verified session.
+        info.product = _parse_adb_product_from_devices_l(serial)
+        if not info.product and verified_otter_serials and serial in verified_otter_serials:
+            info.product = EXPECTED_PRODUCT
+            info.verified_via_session = True
     else:
         rc, out = vi.run_cmd(vi.adb_cmd(serial, "shell", "getprop", "ro.product.device"))
         if rc == 0 and out:
@@ -342,7 +450,7 @@ def trigger_bootloader_unlock(serial: str, log: LogFn) -> None:
         raise OperationError("'fastboot flashing unlock' wurde abgelehnt.")
 
 
-def flash_recovery_prep(serial: str, work_dir: Path, log: LogFn) -> None:
+def flash_recovery_prep(serial: str, work_dir: Path, log: LogFn, enroll_avb_key: bool = True) -> None:
     """Flash USB-enabled boot images so Recovery can talk ADB, then reboot to Recovery."""
     info = inspect_device(serial)
     if info.unlocked is not True:
@@ -354,11 +462,45 @@ def flash_recovery_prep(serial: str, work_dir: Path, log: LogFn) -> None:
         (f"dtbo_{slot}", "dtbo.img"),
     ):
         fastboot_flash(serial, part, work_dir / name, log)
-    key = work_dir / "avb_custom_key.bin"
-    if key.exists():
-        fastboot_flash(serial, "avb_custom_key", key, log)
+    if enroll_avb_key:
+        key = work_dir / "avb_custom_key.bin"
+        if key.exists():
+            fastboot_flash(serial, "avb_custom_key", key, log)
     if run_logged(vi.fastboot_cmd(serial, "reboot", "recovery"), log) != 0:
         raise OperationError("Neustart in die Recovery fehlgeschlagen.")
+
+
+def flash_uninstall_recovery_prep(serial: str, rom_zip: Path, work_dir: Path, log: LogFn) -> None:
+    """Flash boot/vendor_boot/dtbo from the target ROM ZIP (preferred) without enrolling avb_custom_key."""
+    info = inspect_device(serial)
+    if info.unlocked is not True:
+        raise OperationError("Bootloader must be unlocked before flashing recovery images.")
+    slot = info.current_slot or "a"
+    extracted_ok = False
+    if eoi is not None and rom_zip.exists():
+        log(f"Extracting boot, vendor_boot, and dtbo directly from {rom_zip.name} ...")
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                extracted = eoi.extract_partitions(rom_zip, Path(tmp), ("boot", "vendor_boot", "dtbo"))
+                for part in ("boot", "vendor_boot", "dtbo"):
+                    if part not in extracted:
+                        raise OperationError(f"Partition '{part}' missing in {rom_zip.name} payload.bin")
+                    img_path = extracted[part][0]
+                    fastboot_flash(serial, f"{part}_{slot}", Path(img_path), log)
+            extracted_ok = True
+        except Exception as exc:  # noqa: BLE001 - try local fallback cleanly
+            log(f"Direct extraction from {rom_zip.name} failed ({exc}); checking local recovery fallback ...", "WARN")
+    if not extracted_ok:
+        fallback_imgs = [work_dir / n for n in ("boot-usb-debug.img", "vendor_boot-usb-debug.img", "dtbo.img")]
+        if all(p.exists() for p in fallback_imgs):
+            log("Using local boot-usb-debug/vendor_boot-usb-debug/dtbo fallback (without enrolling avb_custom_key).")
+            flash_recovery_prep(serial, work_dir, log, enroll_avb_key=False)
+            return
+        raise OperationError(
+            f"Could not extract recovery images from {rom_zip.name} and no local fallback images exist in {work_dir}."
+        )
+    if run_logged(vi.fastboot_cmd(serial, "reboot", "recovery"), log) != 0:
+        raise OperationError("Reboot into recovery failed.")
 
 
 def wait_for_adb_mode(serial: str, wanted: str, timeout_s: int, log: LogFn) -> bool:
@@ -385,6 +527,12 @@ def sideload_zip(serial: str, zip_path: Path, log: LogFn, progress: ProgressFn) 
 
 
 def restore_slot_production_boot(serial: str, slot: str, work_dir: Path, log: LogFn) -> None:
+    info = inspect_device(serial)
+    if info.unlocked is not True:
+        raise OperationError(
+            "Bootloader is already locked — production boot is already active and verified. "
+            "Flashing is disabled in Lock State."
+        )
     for part, name in ((f"boot_{slot}", "boot.img"), (f"vendor_boot_{slot}", "vendor_boot.img")):
         fastboot_flash(serial, part, work_dir / name, log)
 
@@ -495,6 +643,102 @@ def execute_gated_lock(serial: str, work_dir: Path, log: LogFn) -> str:
     if run_logged(vi.fastboot_cmd(serial, "flashing", "lock"), log) != 0:
         raise OperationError("'fastboot flashing lock' wurde abgelehnt.")
     return vi.avb_key_fingerprint(str(key))
+
+def _measure_path(path: Path) -> tuple[int, int]:
+    if path.is_file() or path.is_symlink():
+        try:
+            return 1, path.stat().st_size
+        except OSError:
+            return 1, 0
+    files = 0
+    total = 0
+    for root, _, names in os.walk(path):
+        for n in names:
+            p = Path(root) / n
+            files += 1
+            try:
+                total += p.stat().st_size
+            except OSError:
+                pass
+    return files, total
+
+
+def scan_cleanup_targets(work_dir: Path | None = None) -> list[dict]:
+    """Scan all local PC downloads, cached tools, drivers, and settings created by the installer."""
+    home_vau7os = Path.home() / ".vau7os"
+    home_legacy = Path.home() / ".vaultos"
+    candidates: list[tuple[str, Path]] = [
+        ("vau7os_downloads", home_vau7os / "downloads" / "latest"),
+        ("shiftos_downloads", home_vau7os / "downloads" / "shiftos"),
+        ("sd_packs", home_vau7os / "downloads" / "sd_packs"),
+        ("platform_tools", home_vau7os / "platform-tools"),
+        ("usb_driver", home_vau7os / "usb_driver"),
+        ("gui_settings", home_vau7os / "gui_settings.json"),
+        ("legacy_vaultos", home_legacy),
+    ]
+    seen: set[Path] = set()
+    results: list[dict] = []
+
+    for key, path in candidates:
+        resolved = path.resolve(strict=False)
+        if not path.exists() or resolved in seen:
+            continue
+        files, size = _measure_path(path)
+        if files > 0:
+            seen.add(resolved)
+            results.append({"key": key, "path": path, "files": files, "bytes": size})
+
+    if work_dir is not None:
+        wd_res = work_dir.resolve(strict=False)
+        inside_known = any(
+            wd_res == p.resolve(strict=False) or p.resolve(strict=False) in wd_res.parents
+            for _, p in candidates
+        )
+        if not inside_known and work_dir.is_dir():
+            artifact_names = {
+                "vau7os_otter-ota.zip", "vaultos_otter-ota.zip",
+                "boot.img", "vendor_boot.img", "dtbo.img",
+                "vbmeta.img", "vbmeta_system.img",
+                "boot-usb-debug.img", "vendor_boot-usb-debug.img",
+                "avb_custom_key.bin", "SHA256SUMS", "release_flags.json",
+            }
+            matched = [work_dir / n for n in artifact_names if (work_dir / n).exists()]
+            if matched:
+                total_sz = sum(_measure_path(p)[1] for p in matched)
+                results.append({"key": "custom_work_dir", "path": work_dir, "files": len(matched), "bytes": total_sz, "paths": matched})
+    return results
+
+
+def delete_cleanup_targets(targets: list[dict], log: LogFn) -> tuple[int, int]:
+    """Delete selected cleanup targets from disk. Returns (deleted_files, freed_bytes)."""
+    deleted_files = 0
+    freed_bytes = 0
+    for item in targets:
+        paths_to_remove = item.get("paths") or [item["path"]]
+        for target in paths_to_remove:
+            p = Path(target)
+            if not p.exists():
+                continue
+            files, sz = _measure_path(p)
+            try:
+                if p.is_dir() and not p.is_symlink():
+                    shutil.rmtree(p)
+                else:
+                    p.unlink()
+                deleted_files += files
+                freed_bytes += sz
+                log(f"Deleted: {p} ({files} file(s), {sz / 1048576:.1f} MB)")
+            except OSError as exc:
+                log(f"Could not delete {p}: {exc}", "WARN")
+    # Clean up empty parent directories under ~/.vau7os
+    for d in (Path.home() / ".vau7os" / "downloads", Path.home() / ".vau7os"):
+        try:
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+        except OSError:
+            pass
+    return deleted_files, freed_bytes
+
 
 def ensure_fastboot(preferred_serial: str | None, log: LogFn, timeout_s: int = 90) -> DeviceInfo:
     """Return DeviceInfo of a device in fastboot mode, rebooting from ADB/Recovery if needed."""

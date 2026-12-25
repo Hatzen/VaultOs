@@ -485,9 +485,12 @@ def check_windows_usb_driver_issue(serial_hint: str | None = None) -> str | None
         if code.strip() == "28":
             return (
                 f"Windows sees '{name}' ({inst}) but no driver is installed (Code 28). "
-                "Open Device Manager -> right-click the device -> Update driver -> Browse my computer -> "
-                "Let me pick -> Android Device -> Android Bootloader Interface. "
-                "Drivers are bound per USB port, so use the same port afterwards."
+                "Click 'Install Google USB Driver (Windows)' first. If this yellow triangle still remains "
+                "(common for SHIFTphone 8 Fastboot VID_18D1&PID_D00D), open Device Manager -> right-click "
+                f"'{name}' -> Update driver -> Browse my computer -> Let me pick -> Have Disk... -> Browse to "
+                "%USERPROFILE%\\.vau7os\\usb_driver\\usb_driver\\android_winusb.inf -> select "
+                "'Android Bootloader Interface' (or check Windows Update -> Optional updates -> Driver updates). "
+                "No PC reboot or app restart is needed — unplug/replug USB into the same port and click 'Check Device'."
             )
     return None
 

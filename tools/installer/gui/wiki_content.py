@@ -130,8 +130,14 @@ FAQ_RISKS_BY_LANG: dict[str, list[tuple[str, str]]] = {
         ("Which data is erased?",
          "Unlocking, locking, factory reset, and clean installation erase all user data. Back up everything first."),
         ("What do I need on my computer?",
-         "Android Platform-Tools (adb & fastboot) — use the 1-Click Auto-Install button in Step 1. On Windows, "
-         "Fastboot may need the Google 'Android Bootloader Interface' driver (bound per USB port)."),
+         "Android Platform-Tools (adb & fastboot) AND, on a clean Windows PC, the Google USB Driver — use both 1-click buttons in Step 1 (or Uninstall Step 1). "
+         "For SHIFTphone 8 Fastboot (VID_18D1&PID_D00D), if Device Manager still shows a yellow '!', pick 'Have Disk...' -> ~/.vau7os/usb_driver/usb_driver/android_winusb.inf -> 'Android Bootloader Interface'. "
+         "No Windows reboot or app restart is required; just unplug/replug USB into the SAME port and click 'Check Device'."),
+        ("Why does 'Fetching super ... FAILED' appear in fastboot logs?",
+         "Newer fastboot (v37+) attempts an optional 'fetch:super' query before flashing that SHIFTphone 8's bootloader doesn't support. "
+         "It is completely harmless whenever the following 'Sending ... OKAY' and 'Writing ... OKAY' lines succeed."),
+        ("Why can't the PC read the model name in ADB sideload mode?",
+         "Android disables 'adb shell' during sideload mode for security. If you already verified your SHIFTphone 8 in Fastboot/ADB during this session, the installer remembers it automatically; otherwise it asks you to confirm."),
         ("Why is there no Wi-Fi or cellular?",
          "VAU7OS is intentionally air-gapped. Apps and offline content update via SD card and CustomOtterControl."),
         ("Does this work on other phones?",
@@ -144,8 +150,14 @@ FAQ_RISKS_BY_LANG: dict[str, list[tuple[str, str]]] = {
         ("Welche Daten gehen verloren?",
          "Entsperren, Sperren, Werksreset und Erstinstallation löschen alle Daten. Vorher alles sichern."),
         ("Was braucht der Rechner?",
-         "Android Platform-Tools (adb & fastboot) — per 1-Klick in Schritt 1 installierbar. Unter Windows wird "
-         "im Fastboot ggf. der Treiber 'Android Bootloader Interface' benötigt (USB-Port-gebunden)."),
+         "Android Platform-Tools (adb & fastboot) UND auf einem frischen Windows-PC den Google USB Driver — beide per 1-Klick in Schritt 1 (oder Deinstallieren Schritt 1). "
+         "Falls im Geräte-Manager bei SHIFTphone 8 Fastboot (VID_18D1&PID_D00D) noch ein gelbes '!' steht: 'Datenträger...' -> ~/.vau7os/usb_driver/usb_driver/android_winusb.inf -> 'Android Bootloader Interface'. "
+         "Kein Windows-Neustart und kein App-Neustart nötig; USB einfach am SELBEN Port ab-/anstecken und 'Gerät prüfen' klicken."),
+        ("Warum erscheint 'Fetching super ... FAILED' im Fastboot-Log?",
+         "Neuere fastboot-Versionen (v37+) senden eine optionale 'fetch:super'-Abfrage, die der Bootloader des SHIFTphone 8 nicht kennt. "
+         "Das ist völlig harmlos, solange danach 'Sending ... OKAY' und 'Writing ... OKAY' erscheint."),
+        ("Warum kann der PC im ADB-Sideload-Modus keinen Modellnamen lesen?",
+         "Android deaktiviert 'adb shell' im Sideload-Modus aus Sicherheitsgründen. Wurde dein SHIFTphone 8 in dieser Sitzung bereits im Fastboot/ADB erkannt, merkt sich der Installer dies automatisch; sonst fragt er kurz nach."),
         ("Warum gibt es kein WLAN/Mobilfunk?",
          "VAU7OS ist bewusst air-gapped. Updates laufen offline über SD-Karte und CustomOtterControl."),
         ("Funktioniert es auf anderen Handys?",
