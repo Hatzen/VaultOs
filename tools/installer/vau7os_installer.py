@@ -30,7 +30,7 @@ PIPELINE_DIR = Path(__file__).resolve().parent.parent / "pipeline"
 if PIPELINE_DIR.is_dir():
     sys.path.insert(0, str(PIPELINE_DIR))
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 LOCKED_BOOTLOADER_SUPPORTED = True
 GITHUB_REPO = "Hatzen/VAU7OS"
 EXPECTED_PRODUCT = "otter"
