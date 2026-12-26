@@ -215,20 +215,20 @@ NEXT_STEPS_BY_LANG: dict[str, list[str]] = {
 
 PHONE_PREP_STEPS_BY_LANG: dict[str, list[str]] = {
     "en": [
-        "Charge the phone to at least 50% and back up all important data.",
-        "Settings -> About phone -> tap 'Build number' 7 times to enable Developer Options.",
-        "Settings -> System -> Developer options -> enable 'OEM unlocking' (confirm PIN).",
-        "Optional: enable 'USB debugging' so this tool can reboot to bootloader automatically.",
-        "Connect using a real USB-C data cable (not charge-only).",
-        "If not in ADB, power off and hold Power + Volume Up to enter Fastboot mode.",
+        "Charge the phone to >= 50% and back up all important data (unlocking later erases the phone).",
+        "Settings -> About phone -> tap 'Build number' 7 times (this unlocks the hidden Developer Options menu).",
+        "Settings -> System -> Developer options -> turn ON 'OEM unlocking' (allows unlocking the bootloader later; confirm PIN).",
+        "Recommended: turn ON 'USB debugging' in Developer options, connect via a real USB-C data cable, and tap 'Allow' on the phone popup (lets the PC detect the phone and reboot to Bootloader automatically).",
+        "Alternative (without USB debugging): power the phone OFF, hold Power + Volume Up until Fastboot appears, then connect via a real USB-C data cable.",
+        "Click 'Check Device & Tools' — once it shows SHIFTphone 8 ('otter'), continue to Step 2.",
     ],
     "de": [
-        "Akku auf mindestens 50 % laden und alle wichtigen Daten sichern.",
-        "Einstellungen -> Über das Telefon -> 7× auf 'Build-Nummer' tippen (Entwickleroptionen aktivieren).",
-        "Einstellungen -> System -> Entwickleroptionen -> 'OEM-Entsperrung' einschalten (PIN bestätigen).",
-        "Optional: 'USB-Debugging' aktivieren (erlaubt automatischen Neustart in den Bootloader).",
-        "Mit einem echten USB-C-Datenkabel verbinden (kein reines Ladekabel).",
-        "Ohne ADB: Handy ausschalten und Power + Lauter für Fastboot gedrückt halten.",
+        "Akku auf >= 50 % laden und alle wichtigen Daten sichern (das Entsperren später löscht alle Daten).",
+        "Einstellungen -> Über das Telefon -> 7× auf 'Build-Nummer' tippen (schaltet das Menü 'Entwickleroptionen' frei).",
+        "Einstellungen -> System -> Entwickleroptionen -> 'OEM-Entsperrung' einschalten (erlaubt das spätere Entsperren des Bootloaders; PIN bestätigen).",
+        "Empfohlen: 'USB-Debugging' aktivieren, mit einem echten USB-C-Datenkabel verbinden und am Handy auf 'Zulassen' tippen (so erkennt der PC das Handy und startet automatisch in den Bootloader).",
+        "Alternative (ohne USB-Debugging): Handy ausschalten, Power + Lauter gedrückt halten bis Fastboot erscheint, dann per USB-C-Datenkabel verbinden.",
+        "Auf 'Gerät & Werkzeuge prüfen' klicken — sobald SHIFTphone 8 ('otter') angezeigt wird, weiter zu Schritt 2.",
     ],
 }
 

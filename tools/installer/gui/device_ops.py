@@ -88,6 +88,8 @@ class DeviceInfo:
     rollback: dict = field(default_factory=dict)
     driver_hint: str | None = None
     verified_via_session: bool = False
+    usb_hint_state: str = ""  # "" | driver_missing | adb_unauthorized | mtp_normal
+    usb_device_label: str = ""
 
     @property
     def is_shiftphone8(self) -> bool:
@@ -324,6 +326,81 @@ def _parse_adb_product_from_devices_l(serial: str) -> str:
     return ""
 
 
+def detect_usb_phone_hint() -> tuple[str, str]:
+    """Detect non-ready USB phone states so Step 1 can give calm, beginner-friendly guidance.
+
+    Returns (state, label) where state is one of:
+      - "adb_unauthorized": phone connected via ADB, waiting for user to tap "Allow"
+      - "mtp_normal": phone connected over USB in normal Android/MTP mode (not ADB/Fastboot yet)
+      - "": nothing matching detected
+    """
+    try:
+        rc, out = vi.run_cmd(["adb", "devices"])
+        if rc == 0 and out:
+            for line in out.splitlines():
+                parts = line.strip().split()
+                if len(parts) >= 2 and parts[1] == "unauthorized":
+                    return "adb_unauthorized", parts[0]
+    except Exception:
+        pass
+
+    try:
+        if os.name == "nt":
+            ps = (
+                "Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | "
+                "Where-Object { $_.Status -eq 'OK' -and $_.InstanceId -like 'USB\\*' -and ("
+                "$_.Class -eq 'WPD' -or "
+                "(($_.InstanceId -match 'USB\\\\VID_18D1|USB\\\\VID_05C6&PID_90') -and "
+                "($_.FriendlyName -match 'SHIFT|Android|MTP|Otter|Qualcomm'))"
+                ") } | ForEach-Object { \"$($_.Class)|$($_.InstanceId)|$($_.FriendlyName)\" }"
+            )
+            kwargs = {"creationflags": subprocess.CREATE_NO_WINDOW} if hasattr(subprocess, "CREATE_NO_WINDOW") else {}
+            res = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", ps],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=6,
+                **kwargs,
+            )
+            if res.returncode == 0 and res.stdout:
+                preferred = ""
+                fallback = ""
+                for line in res.stdout.splitlines():
+                    parts = line.strip().split("|", 2)
+                    if len(parts) != 3:
+                        continue
+                    cls, inst, name = parts[0].strip(), parts[1].strip(), parts[2].strip()
+                    if not name or not inst.upper().startswith("USB\\"):
+                        continue
+                    if re.search(r"SHIFT|Otter|Android|MTP", name, re.IGNORECASE):
+                        preferred = name
+                        break
+                    if cls.upper() == "WPD" and not fallback:
+                        fallback = name
+                best = preferred or fallback
+                if best:
+                    return "mtp_normal", best
+        elif shutil.which("lsusb"):
+            res = subprocess.run(
+                ["lsusb"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=6,
+            )
+            if res.returncode == 0 and res.stdout:
+                for line in res.stdout.splitlines():
+                    if re.search(r"\b(18d1|05c6):|SHIFT|Android|MTP", line, re.IGNORECASE):
+                        parts = line.split("ID ", 1)
+                        label = parts[1].strip() if len(parts) == 2 else line.strip()
+                        return "mtp_normal", label
+    except Exception:
+        pass
+
+    return "", ""
+
+
 def inspect_device(
     preferred_serial: str | None = None,
     verified_otter_serials: set[str] | None = None,
@@ -332,6 +409,10 @@ def inspect_device(
     mode, serial = vi.detect_device(preferred_serial)
     if not mode or not serial:
         info.driver_hint = vi.check_windows_usb_driver_issue()
+        if info.driver_hint:
+            info.usb_hint_state = "driver_missing"
+        else:
+            info.usb_hint_state, info.usb_device_label = detect_usb_phone_hint()
         return info
     info.mode, info.serial = mode, serial
     if mode == "fastboot":

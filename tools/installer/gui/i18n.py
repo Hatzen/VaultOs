@@ -70,6 +70,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "ready": "Ready",
         "no_device_checked": "No device checked",
         "no_device_found": "No device detected",
+        "dev_bar_waiting": "Waiting for ADB / Fastboot",
+        "dev_bar_mtp": "USB connected (MTP / normal Android — follow Step 1)",
+        "dev_bar_unauth": "ADB connected — tap 'Allow' on phone",
+        "dev_bar_driver": "USB connected — driver missing",
         "unlocked_word": "unlocked",
         "locked_word": "locked",
         "lang_label": "Language:",
@@ -84,6 +88,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiz_4": "4  Lock",
         "wiz_5": "5  Done",
         "btn_logs_step": "Logs for this step",
+        "btn_cancel": "Cancel",
         "btn_refresh": "Refresh",
         "btn_copy": "Copy to clipboard",
         "btn_export": "Save as .txt (bug report)",
@@ -124,15 +129,46 @@ STRINGS: dict[str, dict[str, str]] = {
         # Step 1
         "s1_title": "Step 1 of 5: Setup & Drivers",
         "s1_intro": (
-            "We verify that adb & fastboot are available on your computer and detect your phone. "
-            "Nothing is modified on your phone in this step."
+            "In this step we make sure your PC has the Android helper tools (adb & fastboot) and USB driver, "
+            "then check whether your phone is ready to talk to the installer. "
+            "Nothing on your phone is modified or erased in Step 1."
+        ),
+        "s1_how_title": "How phone detection works (don't worry if it isn't listed yet!):",
+        "s1_how_desc": (
+            "For security, a normal Android phone plugged in via USB does NOT let installers talk to it right away — "
+            "even if Windows shows it as a media/photo drive (MTP). This tool can only control your phone once it is in "
+            "one of two modes: (1) Android with 'USB debugging' turned ON (and authorized on the phone screen), OR "
+            "(2) Fastboot mode (power off, then hold Power + Volume Up). "
+            "Just check your PC tools first, follow 'Prepare Your Phone' below, and click 'Check Device & Tools' again."
+        ),
+        "s1_check_hint": (
+            "Tip: You can click 'Check Device & Tools' here, in 'Prepare Your Phone' below, "
+            "or 'Check Device' in the top-right bar at any time."
         ),
         "s1_tools_unknown": "Tools: not checked yet",
-        "s1_phone_unknown": "Phone: not checked yet",
+        "s1_phone_unknown": "Phone: not checked yet — click 'Check Device & Tools' below to check your PC tools and USB connection.",
         "s1_tools_status": "Tools: adb {adb}, fastboot {fb}",
         "s1_tools_ok": "OK",
         "s1_tools_missing": "MISSING",
-        "s1_phone_none": "Phone: not detected. Check cable, USB port, or driver.",
+        "s1_phone_none": (
+            "Phone: Not in ADB or Fastboot mode yet (normal before setup!). "
+            "Follow 'Prepare Your Phone' below to turn on USB debugging — or boot into Fastboot (Power + Volume Up) — "
+            "then click 'Check Device & Tools'. Only check your cable, USB port, or driver if you are ALREADY in Fastboot mode."
+        ),
+        "s1_phone_mtp": (
+            "Phone: Connected via USB as '{name}' (normal Android/MTP mode — expected!). "
+            "Your cable works! Windows can see the phone, but Android blocks installer commands until you complete "
+            "'Prepare Your Phone' below (turn on OEM unlocking + either USB debugging or Fastboot mode), "
+            "then click 'Check Device & Tools'."
+        ),
+        "s1_phone_unauth": (
+            "Phone: Connected via ADB ({serial}) — waiting for permission on your phone! "
+            "Unlock your phone screen, tap 'Allow' on the 'Allow USB debugging?' popup, and click 'Check Device & Tools' again."
+        ),
+        "s1_phone_driver": (
+            "Phone: Detected over USB in Fastboot/ADB mode, but Windows is missing the driver. "
+            "Use 'Install Google USB Driver (Windows)' below, replug into the SAME USB port, and click 'Check Device & Tools'."
+        ),
         "s1_phone_sp8": "Phone: SHIFTphone 8 detected — {summary}",
         "s1_phone_other": "Phone: OTHER DEVICE '{product}' — {summary}",
         "s1_tools_card": "Android Platform-Tools (adb & fastboot)",
@@ -525,6 +561,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "ready": "Bereit",
         "no_device_checked": "Kein Gerät geprüft",
         "no_device_found": "Kein Gerät erkannt",
+        "dev_bar_waiting": "Wartet auf ADB / Fastboot",
+        "dev_bar_mtp": "USB erkannt (MTP / normales Android — Schritt 1 folgen)",
+        "dev_bar_unauth": "ADB verbunden — am Handy 'Zulassen' tippen",
+        "dev_bar_driver": "USB verbunden — Treiber fehlt",
         "unlocked_word": "entsperrt",
         "locked_word": "gesperrt",
         "lang_label": "Sprache:",
@@ -539,6 +579,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "wiz_4": "4  Sperren",
         "wiz_5": "5  Fertig",
         "btn_logs_step": "Logs für diesen Schritt",
+        "btn_cancel": "Abbrechen",
         "btn_refresh": "Aktualisieren",
         "btn_copy": "In Zwischenablage kopieren",
         "btn_export": "Als .txt speichern (Fehlerbericht)",
@@ -577,15 +618,46 @@ STRINGS: dict[str, dict[str, str]] = {
         "dl_done_locked_no": "Release {tag} heruntergeladen und geprüft.\nNUR FÜR ENTSPERRTEN BOOTLOADER: {reason}",
         "s1_title": "Schritt 1 von 5: Vorbereitung & Treiber",
         "s1_intro": (
-            "Wir prüfen, ob adb und fastboot vorhanden sind und dein Handy erkannt wird. "
-            "In diesem Schritt wird nichts am Gerät verändert."
+            "In diesem Schritt stellen wir sicher, dass dein PC die Android-Hilfswerkzeuge (adb & fastboot) und den USB-Treiber hat, "
+            "und prüfen, ob dein Handy für den Installer erreichbar ist. "
+            "In Schritt 1 wird nichts am Handy verändert oder gelöscht."
+        ),
+        "s1_how_title": "So funktioniert die Handy-Erkennung (keine Sorge, falls es noch nicht erscheint!):",
+        "s1_how_desc": (
+            "Aus Sicherheitsgründen erlaubt ein normales Android-Handy per USB noch keinen Zugriff für Installer — "
+            "selbst wenn Windows es als Medien-/Fotogerät (MTP) anzeigt. Dieses Tool erkennt dein Handy erst in einem von zwei Modi: "
+            "(1) Android mit eingeschaltetem 'USB-Debugging' (und auf dem Handy bestätigt), ODER "
+            "(2) Fastboot-Modus (ausschalten, dann Power + Lauter gedrückt halten). "
+            "Prüfe einfach zuerst die PC-Werkzeuge, folge dann 'Handy vorbereiten' unten und klicke erneut auf 'Gerät & Werkzeuge prüfen'."
+        ),
+        "s1_check_hint": (
+            "Tipp: Du kannst 'Gerät & Werkzeuge prüfen' hier, unten bei 'Handy vorbereiten' "
+            "oder jederzeit oben rechts über 'Gerät prüfen' starten."
         ),
         "s1_tools_unknown": "Werkzeuge: noch nicht geprüft",
-        "s1_phone_unknown": "Handy: noch nicht geprüft",
+        "s1_phone_unknown": "Handy: noch nicht geprüft — klicke unten auf 'Gerät & Werkzeuge prüfen', um PC-Werkzeuge und USB zu prüfen.",
         "s1_tools_status": "Werkzeuge: adb {adb}, fastboot {fb}",
         "s1_tools_ok": "OK",
         "s1_tools_missing": "FEHLT",
-        "s1_phone_none": "Handy: nicht erkannt. Kabel, USB-Port oder Treiber prüfen.",
+        "s1_phone_none": (
+            "Handy: Noch nicht im ADB- oder Fastboot-Modus (vor der Vorbereitung völlig normal!). "
+            "Folge 'Handy vorbereiten' unten und aktiviere USB-Debugging — oder starte Fastboot (Power + Lauter) — "
+            "und klicke dann erneut auf 'Gerät & Werkzeuge prüfen'. Prüfe Kabel, Port oder Treiber erst, wenn du BEREITS im Fastboot-Modus bist."
+        ),
+        "s1_phone_mtp": (
+            "Handy: Per USB als '{name}' verbunden (normales Android / MTP — erwartet!). "
+            "Dein Kabel funktioniert! Windows sieht das Handy, aber Android blockiert Installer-Befehle, bis du "
+            "'Handy vorbereiten' unten erledigt hast (OEM-Entsperrung + USB-Debugging ODER Fastboot-Modus), "
+            "und dann auf 'Gerät & Werkzeuge prüfen' klickst."
+        ),
+        "s1_phone_unauth": (
+            "Handy: Per ADB verbunden ({serial}) — wartet auf Bestätigung am Handy! "
+            "Entsperre den Bildschirm, tippe beim Fenster 'USB-Debugging zulassen?' auf 'Zulassen' und klicke erneut auf 'Gerät & Werkzeuge prüfen'."
+        ),
+        "s1_phone_driver": (
+            "Handy: Per USB im Fastboot-/ADB-Modus erkannt, aber Windows fehlt der Treiber. "
+            "Klicke unten auf 'Google USB Driver installieren (Windows)', stecke das Kabel am SELBEN Port ab/an und prüfe erneut."
+        ),
         "s1_phone_sp8": "Handy: SHIFTphone 8 erkannt — {summary}",
         "s1_phone_other": "Handy: ANDERES GERÄT '{product}' — {summary}",
         "s1_tools_card": "Android Platform-Tools (adb & fastboot)",

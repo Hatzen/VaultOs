@@ -136,9 +136,24 @@ class Vau7OsInstallerApp(tk.Tk):
 
     def _device_summary(self, info: ops.DeviceInfo) -> str:
         if info.mode == "none":
-            return self._t("no_device_found")
+            if info.usb_hint_state == "driver_missing":
+                return self._t("dev_bar_driver")
+            if info.usb_hint_state == "adb_unauthorized":
+                return self._t("dev_bar_unauth")
+            if info.usb_hint_state == "mtp_normal":
+                return self._t("dev_bar_mtp")
+            return self._t("dev_bar_waiting")
         state = {True: self._t("unlocked_word"), False: self._t("locked_word"), None: "?"}[info.unlocked]
         return f"{info.serial} | {info.product or '?'} | {info.mode} | Bootloader {state} | Slot {info.current_slot or '?'}"
+
+    def _device_bar_color(self, info: ops.DeviceInfo) -> str:
+        if info.mode == "none":
+            if info.usb_hint_state in ("driver_missing", "adb_unauthorized"):
+                return WARN
+            if info.usb_hint_state == "mtp_normal":
+                return ACCENT
+            return MUTED
+        return OK if info.is_shiftphone8 else DANGER
 
     # ------------------------------------------------------------------ layout
     def _build_ui(self) -> None:
@@ -162,7 +177,7 @@ class Vau7OsInstallerApp(tk.Tk):
         ttk.Button(header, text=self._t("btn_cleanup"), style="Warn.TButton", command=self.do_cleanup_files).pack(side="right", padx=(6, 0))
         ttk.Button(header, text=self._t("all_logs"), command=lambda: self.open_logs(None)).pack(side="right")
         ttk.Button(header, text=self._t("check_device"), command=self.check_device).pack(side="right", padx=6)
-        dev_color = MUTED if self.device.mode == "none" else (OK if self.device.is_shiftphone8 else DANGER)
+        dev_color = self._device_bar_color(self.device)
         self.device_lbl = tk.Label(header, textvariable=self.device_var, bg=BG, fg=dev_color, font=FONT_BOLD)
         self.device_lbl.pack(side="right", padx=12)
 
@@ -411,8 +426,7 @@ class Vau7OsInstallerApp(tk.Tk):
             self.verified_otter_serials.add(info.serial)
         self.device = info
         self.device_var.set(self._device_summary(info))
-        color = MUTED if info.mode == "none" else (OK if info.is_shiftphone8 else DANGER)
-        self.device_lbl.configure(fg=color)
+        self.device_lbl.configure(fg=self._device_bar_color(info))
         self._refresh_prereq_labels(info=info)
 
     def _refresh_prereq_labels(self, tools: dict | None = None, info: ops.DeviceInfo | None = None) -> None:
@@ -432,7 +446,16 @@ class Vau7OsInstallerApp(tk.Tk):
                 if hasattr(self, attr):
                     getattr(self, attr).configure(text=info.driver_hint or "")
             if info.mode == "none":
-                p_txt, p_col = self._t("s1_phone_none"), DANGER
+                if info.usb_hint_state == "driver_missing":
+                    p_txt, p_col = self._t("s1_phone_driver"), WARN
+                elif info.usb_hint_state == "adb_unauthorized":
+                    p_txt = self._t("s1_phone_unauth", serial=info.usb_device_label or "?")
+                    p_col = WARN
+                elif info.usb_hint_state == "mtp_normal":
+                    p_txt = self._t("s1_phone_mtp", name=info.usb_device_label or "Android")
+                    p_col = ACCENT
+                else:
+                    p_txt, p_col = self._t("s1_phone_none"), MUTED
             elif info.is_shiftphone8:
                 p_txt, p_col = self._t("s1_phone_sp8", summary=summary), OK
             else:
@@ -448,6 +471,8 @@ class Vau7OsInstallerApp(tk.Tk):
             log(f"fastboot: {tools['fastboot'] or 'MISSING'}")
             info = ops.inspect_device(self.device.serial or None, self.verified_otter_serials)
             log(self._device_summary(info))
+            if info.usb_hint_state:
+                log(f"USB hint: {info.usb_hint_state} ({info.usb_device_label or 'n/a'})")
             if info.driver_hint:
                 log(info.driver_hint, "WARN")
             return tools, info
@@ -527,20 +552,12 @@ class Vau7OsInstallerApp(tk.Tk):
         dlg.configure(bg=BG)
         dlg.transient(self)
         dlg.grab_set()
-        dlg.geometry("680x440")
-        body = card(dlg, self._t("cleanup_title"))
-        body.pack(fill="both", expand=True, padx=12, pady=12)
-        colored_label(
-            body,
-            self._t("cleanup_warn", total=self._fmt_bytes(total_bytes), files=total_files),
-            WARN,
-        )
-        txt = tk.Text(body, height=12, bg="#010409", fg=TEXT, font=FONT_MONO, relief="flat", padx=8, pady=6)
-        txt.pack(fill="both", expand=True, pady=8)
-        txt.insert("end", summary)
-        txt.configure(state="disabled")
-        btns = self.button_row(body)
-        ttk.Button(btns, text="Cancel", command=dlg.destroy).pack(side="left")
+        dlg.resizable(True, True)
+
+        # Pack button bar FIRST so high-DPI / Windows 4K scaling can never clip the buttons.
+        btns = tk.Frame(dlg, bg=BG)
+        btns.pack(side="bottom", fill="x", padx=14, pady=(4, 14))
+        ttk.Button(btns, text=self._t("btn_cancel"), command=dlg.destroy).pack(side="left")
 
         def confirm() -> None:
             dlg.destroy()
@@ -555,6 +572,46 @@ class Vau7OsInstallerApp(tk.Tk):
             self.run_task("download", self._t("cleanup_title"), fn, done)
 
         ttk.Button(btns, text=self._t("btn_cleanup"), style="Danger.TButton", command=confirm).pack(side="right")
+
+        body = card(dlg, self._t("cleanup_title"))
+        body.pack(side="top", fill="both", expand=True, padx=12, pady=(12, 4))
+        colored_label(
+            body,
+            self._t("cleanup_warn", total=self._fmt_bytes(total_bytes), files=total_files),
+            WARN,
+        )
+        txt_frame = tk.Frame(body, bg=CARD)
+        txt_frame.pack(fill="both", expand=True, pady=(8, 4))
+        txt_rows = min(12, max(6, len(targets) * 3))
+        txt = tk.Text(
+            txt_frame,
+            height=txt_rows,
+            bg="#010409",
+            fg=TEXT,
+            font=FONT_MONO,
+            relief="flat",
+            wrap="word",
+            padx=8,
+            pady=6,
+        )
+        sb = ttk.Scrollbar(txt_frame, command=txt.yview)
+        txt.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        txt.pack(side="left", fill="both", expand=True)
+        txt.insert("end", summary)
+        txt.configure(state="disabled")
+
+        dlg.update_idletasks()
+        sw = dlg.winfo_screenwidth()
+        sh = dlg.winfo_screenheight()
+        w = min(max(720, dlg.winfo_reqwidth() + 28), max(480, sw - 80))
+        h = min(max(560, dlg.winfo_reqheight() + 28), max(400, sh - 100))
+        dlg.minsize(min(w, 640), min(h, 480))
+        px = self.winfo_rootx() + max(0, (self.winfo_width() - w) // 2)
+        py = self.winfo_rooty() + max(0, (self.winfo_height() - h) // 2)
+        px = max(0, min(px, sw - w))
+        py = max(0, min(py, sh - h))
+        dlg.geometry(f"{w}x{h}+{px}+{py}")
 
     def _warn_other_device(self, info: ops.DeviceInfo) -> None:
         ok = messagebox.askyesno(
@@ -669,9 +726,15 @@ class Vau7OsInstallerApp(tk.Tk):
     def _wiz_prep(self, p: tk.Misc) -> None:
         c = card(p, self._t("s1_title"))
         paragraph(c, self._t("s1_intro"))
+        colored_label(c, self._t("s1_how_title"), ACCENT)
+        paragraph(c, self._t("s1_how_desc"), muted=True)
         self.tools_lbl = colored_label(c, self._t("s1_tools_unknown"), MUTED)
         self.driver_lbl = colored_label(c, "", WARN, bold=False)
         self.phone_lbl = colored_label(c, self._t("s1_phone_unknown"), MUTED)
+        r1 = self.button_row(c)
+        self.action(r1, self._t("s1_btn_check"), self.check_device, "Accent.TButton").pack(side="left")
+        self.log_button(r1, "step1_prep").pack(side="left", padx=8)
+        paragraph(c, self._t("s1_check_hint"), muted=True)
 
         c2 = card(p, self._t("s1_tools_card"))
         paragraph(c2, self._t("s1_tools_desc"))
